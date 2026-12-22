@@ -95,68 +95,86 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const isPrismjs = highLight.plugin === 'prismjs'
 
+    const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="3" ry="3"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+    const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+
     let highlightShrinkEle = ''
     let highlightCopyEle = ''
     const highlightShrinkClass = isHighlightShrink === true ? 'closed' : ''
 
-    if (isHighlightShrink !== undefined) {
-      highlightShrinkEle = `<i class="heofont icon-arrow-down-s-line expand ${highlightShrinkClass}"></i>`
-    }
+    highlightShrinkEle = `<div class="mac-dots"><span class="mac-dot mac-dot-red" aria-hidden="true"></span><button type="button" class="mac-dot mac-dot-yellow expand ${highlightShrinkClass}" title="折叠 / 展开代码" aria-label="折叠或展开代码"></button><span class="mac-dot mac-dot-green" aria-hidden="true"></span></div>`
 
     if (isHighlightCopy) {
-      highlightCopyEle = '<div class="copy-notice"></div><i class="heofont icon-file-copy-fill"></i>'
+      highlightCopyEle = `<div class="copy-notice"></div><button type="button" class="code-copy-btn" title="复制代码" aria-label="复制代码">${COPY_ICON}</button>`
     }
 
-    const copy = (text, ctx) => {
-      if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
-        document.execCommand('copy')
-        if (GLOBAL_CONFIG.Snackbar !== undefined) {
-          acy.snackbarShow(GLOBAL_CONFIG.copy.success)
-        } else {
-          const prevEle = ctx.previousElementSibling
-          prevEle.innerText = GLOBAL_CONFIG.copy.success
-          prevEle.style.opacity = 1
-          setTimeout(() => { prevEle.style.opacity = 0 }, 700)
+    const showCopiedFeedback = (btn) => {
+      if (!btn) return
+      const notice = btn.previousElementSibling
+      btn.classList.add('copied')
+      btn.innerHTML = CHECK_ICON
+      if (notice && notice.classList.contains('copy-notice')) {
+        notice.innerText = '已复制'
+        notice.style.opacity = 1
+      }
+      clearTimeout(btn._copyTimer)
+      btn._copyTimer = setTimeout(() => {
+        btn.classList.remove('copied')
+        btn.innerHTML = COPY_ICON
+        if (notice && notice.classList.contains('copy-notice')) {
+          notice.style.opacity = 0
         }
-      } else {
-        if (GLOBAL_CONFIG.Snackbar !== undefined) {
-          acy.snackbarShow(GLOBAL_CONFIG.copy.noSupport)
-        } else {
-          ctx.previousElementSibling.innerText = GLOBAL_CONFIG.copy.noSupport
-        }
+      }, 1300)
+    }
+
+    const copy = (text, btn) => {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showCopiedFeedback(btn)).catch(() => {
+          try { document.execCommand('copy') } catch (e) {}
+          showCopiedFeedback(btn)
+        })
+      } else if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
+        try { document.execCommand('copy') } catch (e) {}
+        showCopiedFeedback(btn)
+      } else if (GLOBAL_CONFIG.Snackbar !== undefined) {
+        acy.snackbarShow(GLOBAL_CONFIG.copy.noSupport)
       }
     }
 
     // click events
-    const highlightCopyFn = (ele) => {
+    const highlightCopyFn = (ele, btn) => {
       const $buttonParent = ele.parentNode
       $buttonParent.classList.add('copy-true')
-      const selection = window.getSelection()
-      const range = document.createRange()
-      if (isPrismjs) range.selectNodeContents($buttonParent.querySelectorAll('pre code')[0])
-      else range.selectNodeContents($buttonParent.querySelectorAll('table .code pre')[0])
-      selection.removeAllRanges()
-      selection.addRange(range)
-      const text = selection.toString()
-      copy(text, ele.lastChild)
-      selection.removeAllRanges()
+      const codePre = isPrismjs ? $buttonParent.querySelector('pre code') : $buttonParent.querySelector('table .code pre')
+      let text = ''
+      if (codePre) {
+        const selection = window.getSelection()
+        const range = document.createRange()
+        range.selectNodeContents(codePre)
+        selection.removeAllRanges()
+        selection.addRange(range)
+        text = selection.toString()
+        copy(text, btn || ele.querySelector('.code-copy-btn'))
+        selection.removeAllRanges()
+      }
       $buttonParent.classList.remove('copy-true')
     }
 
     const highlightShrinkFn = (ele) => {
       const $nextEle = [...ele.parentNode.children].slice(1)
-      ele.firstChild.classList.toggle('closed')
-      if (acy.isHidden($nextEle[$nextEle.length - 1])) {
-        $nextEle.forEach(e => { e.style.display = 'block' })
-      } else {
-        $nextEle.forEach(e => { e.style.display = 'none' })
-      }
+      const expandBtn = ele.querySelector('.expand')
+      const isNowClosed = !ele.classList.contains('closed')
+      ele.classList.toggle('closed', isNowClosed)
+      if (expandBtn) expandBtn.classList.toggle('closed', isNowClosed)
+      $nextEle.forEach(e => { e.style.display = isNowClosed ? 'none' : '' })
     }
 
     const highlightToolsFn = function (e) {
-      const $target = e.target.classList
-      if ($target.contains('expand')) highlightShrinkFn(this)
-      else if ($target.contains('icon-file-copy-fill')) highlightCopyFn(this)
+      const expandBtn = e.target.closest('.expand')
+      const copyBtn = e.target.closest('.code-copy-btn')
+      if (expandBtn) highlightShrinkFn(this)
+      else if (copyBtn) highlightCopyFn(this, copyBtn)
+      else if (this.classList.contains('closed') && e.target.closest('.code-lang')) highlightShrinkFn(this)
     }
 
     const expandCode = function () {
@@ -759,22 +777,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   const toggleCardCategory = function () {
-    const $cardCategory = document.querySelectorAll('#aside-cat-list .card-category-list-item.parent i')
-    if ($cardCategory.length) {
-      $cardCategory.forEach(function (item) {
-        item.addEventListener('click', function (e) {
-          e.preventDefault()
-          const $this = this
-          $this.classList.toggle('expand')
-          const $parentEle = $this.parentNode.nextElementSibling
-          if (acy.isHidden($parentEle)) {
-            $parentEle.style.display = 'block'
-          } else {
-            $parentEle.style.display = 'none'
-          }
-        })
-      })
-    }
+    // Handled cleanly by heo.initAsideCategories()
   }
 
   const switchComments = function () {

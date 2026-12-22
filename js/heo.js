@@ -96,6 +96,103 @@ var heo = {
             bar.addEventListener("click", savePos, true);
         }
     },
+    initAsideCategories: function() {
+        var list = document.getElementById("aside-cat-list");
+        if (!list) return;
+        var card = list.closest(".card-categories");
+        var toggleAllBtn = card ? card.querySelector(".cat-toggle-all-btn") : null;
+
+        var syncToggleAllBtn = function() {
+            if (!toggleAllBtn) return;
+            var parents = list.querySelectorAll("li.card-category-list-item.parent");
+            var openCount = list.querySelectorAll("li.card-category-list-item.parent.is-open").length;
+            var allOpen = parents.length > 0 && openCount === parents.length;
+            toggleAllBtn.classList.toggle("is-all-open", allOpen);
+            toggleAllBtn.setAttribute("title", allOpen ? "收起全部" : "展开全部");
+            toggleAllBtn.setAttribute("aria-label", allOpen ? "收起全部分类" : "展开全部分类");
+            var ic = toggleAllBtn.querySelector("i");
+            if (ic) ic.className = allOpen ? "fas fa-angles-up" : "fas fa-angles-down";
+        };
+
+        // Reset to clean collapsed state first, then highlight & auto-expand ONLY the active branch
+        list.querySelectorAll("li.card-category-list-item.parent").forEach(function(li) {
+            li.classList.remove("is-open");
+            var b = li.querySelector(".cat-expand-btn");
+            if (b) b.setAttribute("aria-expanded", "false");
+        });
+        var curPath = decodeURIComponent(window.location.pathname).replace(/\/page\/\d+\/?$/, "/");
+        list.querySelectorAll(".card-category-list-link").forEach(function(link) {
+            var href = decodeURIComponent(link.getAttribute("href") || "");
+            var matched = href && curPath === href;
+            link.classList.toggle("is-active", matched);
+            if (matched) {
+                var parentLi = link.closest("li.card-category-list-item.parent");
+                if (parentLi) {
+                    parentLi.classList.add("is-open");
+                    var b = parentLi.querySelector(".cat-expand-btn");
+                    if (b) b.setAttribute("aria-expanded", "true");
+                }
+            }
+        });
+        syncToggleAllBtn();
+
+        // Bind a single document-level delegated handler (works reliably in Chrome & Safari + across PJAX)
+        if (!window.__asideCatDelegated) {
+            window.__asideCatDelegated = true;
+            document.addEventListener("click", function(ev) {
+                var expandBtn = ev.target.closest("#aside-cat-list .cat-expand-btn");
+                if (expandBtn) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    var curList = document.getElementById("aside-cat-list");
+                    var li = expandBtn.closest("li.card-category-list-item.parent");
+                    if (!curList || !li) return;
+                    var willOpen = !li.classList.contains("is-open");
+                    // Accordion behavior: collapse sibling branches so layout stays neat & orderly
+                    curList.querySelectorAll("li.card-category-list-item.parent.is-open").forEach(function(other) {
+                        if (other !== li) {
+                            other.classList.remove("is-open");
+                            var ob = other.querySelector(".cat-expand-btn");
+                            if (ob) ob.setAttribute("aria-expanded", "false");
+                        }
+                    });
+                    li.classList.toggle("is-open", willOpen);
+                    expandBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+                    var c = curList.closest(".card-categories");
+                    var tb = c ? c.querySelector(".cat-toggle-all-btn") : null;
+                    if (tb) {
+                        var ps = curList.querySelectorAll("li.card-category-list-item.parent");
+                        var oc = curList.querySelectorAll("li.card-category-list-item.parent.is-open").length;
+                        var ao = ps.length > 0 && oc === ps.length;
+                        tb.classList.toggle("is-all-open", ao);
+                        tb.setAttribute("title", ao ? "收起全部" : "展开全部");
+                        var ic = tb.querySelector("i");
+                        if (ic) ic.className = ao ? "fas fa-angles-up" : "fas fa-angles-down";
+                    }
+                    return;
+                }
+                var allBtn = ev.target.closest(".card-categories .cat-toggle-all-btn");
+                if (allBtn) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    var curList2 = document.getElementById("aside-cat-list");
+                    if (!curList2) return;
+                    var parents = curList2.querySelectorAll("li.card-category-list-item.parent");
+                    var openCount = curList2.querySelectorAll("li.card-category-list-item.parent.is-open").length;
+                    var expandAll = openCount < parents.length;
+                    parents.forEach(function(li) {
+                        li.classList.toggle("is-open", expandAll);
+                        var b = li.querySelector(".cat-expand-btn");
+                        if (b) b.setAttribute("aria-expanded", expandAll ? "true" : "false");
+                    });
+                    allBtn.classList.toggle("is-all-open", expandAll);
+                    allBtn.setAttribute("title", expandAll ? "收起全部" : "展开全部");
+                    var ic2 = allBtn.querySelector("i");
+                    if (ic2) ic2.className = expandAll ? "fas fa-angles-up" : "fas fa-angles-down";
+                }
+            });
+        }
+    },
     // addFriendLinksInFooter: function() {
     //     fetch("/zhheo/friendlink.json").then((e=>e.json())).then((e=>{
     //         var t = []

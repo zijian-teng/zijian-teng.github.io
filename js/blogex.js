@@ -335,6 +335,7 @@ function initBlog() {
     heo.reflashEssayWaterFall(),
     heo.darkModeStatus(),
     heo.categoriesBarActive(),
+    heo.initAsideCategories && heo.initAsideCategories(),
     initObserver(),
     heo.initThemeColor(),
     // heo.hideLoading(),

@@ -180,7 +180,7 @@ var acy = {
       "undefined" == typeof jQuery ? getScript(GLOBAL_CONFIG.source.jQuery).then(e) : e()
   }
   ,
-  isHidden: e=>0 === e.offsetHeight && 0 === e.offsetWidth,
+  isHidden: e=>!e || (0 === e.offsetHeight && 0 === e.offsetWidth),
   getEleTop: e=>{
       let t = e.offsetTop
         , n = e.offsetParent;

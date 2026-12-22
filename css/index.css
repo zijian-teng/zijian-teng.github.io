@@ -18182,12 +18182,26 @@ maxWidth768()
 #pagination .toPageGroup {
   display: inline-flex;
   align-items: center;
+  height: 40px;
+}
+@media screen and (max-width: 768px) {
+  #pagination .toPageGroup {
+    display: none;
+  }
 }
 #pagination #toPageButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.65;
+  opacity: 1;
+}
+#pagination .toPageGroup:hover #toPageButton,
+#pagination .toPageGroup:focus-within #toPageButton {
+  right: 5px;
+}
+#pagination .toPageGroup:hover #toPageButton:not(.haveValue),
+#pagination .toPageGroup:focus-within #toPageButton:not(.haveValue) {
+  opacity: 0.35;
 }
 #pagination #toPageButton.haveValue {
   opacity: 1;

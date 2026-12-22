@@ -19413,11 +19413,11 @@ main.layout#content-inner {
 #aside-content .card-widget .item-headline i {
   font-size: 13.5px !important;
 }
-/* Compact, centered author profile card (~210px tall so TOC/tags start much higher) */
+/* Balanced, airy author profile card (~268px tall with comfortable breathing room) */
 #aside-content .card-info {
   height: auto !important;
   min-height: 0 !important;
-  padding: 14px 16px !important;
+  padding: 20px 18px 18px !important;
 }
 #aside-content > div.card-widget.card-info > div.card-content,
 #aside-content .card-info .card-content {
@@ -19431,38 +19431,51 @@ main.layout#content-inner {
   top: auto !important;
   right: auto !important;
   left: auto !important;
-  width: 84px !important;
-  height: 84px !important;
-  min-width: 84px !important;
-  min-height: 84px !important;
-  margin: 14px auto 14px !important;
+  width: 96px !important;
+  height: 96px !important;
+  min-width: 96px !important;
+  min-height: 96px !important;
+  margin: 30px auto 28px !important;
 }
 #aside-content .card-info .avatar-img {
-  width: 84px !important;
-  height: 84px !important;
+  width: 96px !important;
+  height: 96px !important;
 }
 #aside-content .card-info .avatar-sticker {
-  width: 24px !important;
-  height: 24px !important;
-  line-height: 24px !important;
+  width: 26px !important;
+  height: 26px !important;
+  line-height: 26px !important;
   bottom: 0 !important;
   right: 0 !important;
 }
 #aside-content .card-info .avatar-sticker img {
-  width: 16px !important;
-  height: 16px !important;
+  width: 17px !important;
+  height: 17px !important;
 }
 #aside-content .card-info .author-info__sayhi {
-  font-size: 12px !important;
-  padding: 2px 10px !important;
+  font-size: 12.5px !important;
+  padding: 3px 12px !important;
 }
 #aside-content .card-info .author-info__description_group {
-  top: 34px !important;
-  padding: 6px 8px !important;
+  top: 44px !important;
+  bottom: 48px !important;
+  padding: 10px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
 }
 #aside-content .card-info .author-info__description {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0.02em !important;
+  margin: 0 !important;
+}
+#aside-content .card-info .author-info__description:last-child {
+  margin-top: 2px !important;
   font-size: 12px !important;
-  line-height: 1.55 !important;
+  opacity: 0.85 !important;
 }
 #aside-content .card-info .author-info__bottom-group {
   position: relative !important;
@@ -19470,7 +19483,7 @@ main.layout#content-inner {
   bottom: auto !important;
   width: 100% !important;
   padding: 0 !important;
-  margin-top: 4px !important;
+  margin-top: 6px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -21731,5 +21744,156 @@ html, body, #article-container, #article-container figure.highlight, #article-co
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
+}
+
+/* =========================================================
+ * 29. Post Hero Redesign: Minimal Metadata & Airy Breathing Room
+ * ========================================================= */
+#page-header.post-bg {
+  height: auto !important;
+  min-height: 224px !important;
+  display: block !important;
+}
+#page-header.post-bg::before {
+  height: 100% !important;
+}
+@media screen and (min-width: 769px) {
+  #page-header.post-bg .coverdiv {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: 70% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  #page-header.post-bg #post-cover {
+    min-height: 0 !important;
+    height: 100% !important;
+  }
+}
+#page-header.post-bg #post-info {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  height: auto !important;
+  width: 100% !important;
+  max-width: 1400px !important;
+  margin: 0 auto !important;
+  padding: 78px 3rem 44px !important;
+  justify-content: center !important;
+}
+#page-header.post-bg #post-firstinfo {
+  margin-bottom: 0 !important;
+}
+#page-header.post-bg #post-firstinfo .meta-firstline {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+#page-header.post-bg #post-firstinfo span.post-meta-categories {
+  height: 26px !important;
+  line-height: 24px !important;
+  padding: 0 11px !important;
+  margin-left: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#page-header.post-bg #post-firstinfo span.post-meta-categories:hover {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+#page-header.post-bg #post-firstinfo .tag_share:empty,
+#page-header.post-bg #post-firstinfo .post-meta__tag-list:empty {
+  display: none !important;
+}
+#page-header.post-bg #post-info .post-title {
+  font-size: 28px !important;
+  line-height: 1.38 !important;
+  margin: 12px 0 14px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  letter-spacing: -0.01em;
+}
+#page-header.post-bg #post-info #post-meta {
+  font-size: 13.5px !important;
+  margin-top: 0 !important;
+}
+#page-header.post-bg #post-info #post-meta .meta-secondline {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px 20px !important;
+  font-variant-numeric: tabular-nums;
+}
+#page-header.post-bg #post-info #post-meta > .meta-secondline > span:first-child {
+  margin-right: 0 !important;
+}
+#page-header.post-bg #post-info #post-meta .post-meta-date,
+#page-header.post-bg #post-info #post-meta .post-meta-wordcount {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 13.5px !important;
+  opacity: 0.9 !important;
+  line-height: 1.4 !important;
+}
+#page-header.post-bg #post-info #post-meta .post-meta-icon {
+  margin-right: 0 !important;
+  font-size: 12.5px !important;
+  opacity: 0.85 !important;
+}
+
+@media screen and (max-width: 768px) {
+  #page-header.post-bg {
+    height: auto !important;
+    min-height: 212px !important;
+  }
+  #page-header.post-bg #post-info {
+    padding: 78px 20px 42px !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  #page-header.post-bg #post-firstinfo {
+    justify-content: center !important;
+  }
+  #page-header.post-bg #post-firstinfo .meta-firstline {
+    justify-content: center !important;
+  }
+  #page-header.post-bg #post-info .post-title {
+    font-size: 21.5px !important;
+    line-height: 1.4 !important;
+    margin: 12px 0 14px !important;
+  }
+  #page-header.post-bg #post-info #post-meta .meta-secondline {
+    justify-content: center !important;
+    gap: 6px 22px !important;
+  }
+  #page-header.post-bg #post-info #post-meta .post-meta-date,
+  #page-header.post-bg #post-info #post-meta .post-meta-wordcount {
+    font-size: 13px !important;
+  }
+}
+
+/* Remove decorative chain-link icons from article headings (TOC anchors remain on h1-h6 ids) */
+#article-container .headerlink,
+#article-container h1 .headerlink,
+#article-container h2 .headerlink,
+#article-container h3 .headerlink,
+#article-container h4 .headerlink,
+#article-container h5 .headerlink,
+#article-container h6 .headerlink {
+  display: none !important;
+}
+#article-container .headerlink::before {
+  content: none !important;
 }
 

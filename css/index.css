@@ -19250,6 +19250,11 @@ main.layout#content-inner {
     padding-top: 8px !important;
     padding-bottom: 20px !important;
   }
+  .post .layout#content-inner {
+    background: transparent;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
 }
 
 /* Compact subpage headings (Archives, Categories, About, etc.) */

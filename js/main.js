@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       lastDx = dx
       const visualDx = dx >= 0 ? dx : -rubberband(Math.abs(dx), drawerWidth, 0.55)
-      $mobileSidebarMenus.style.transform = `translate3d(${-drawerWidth + visualDx}px, 0, 0)`
+      $mobileSidebarMenus.style.transform = `translate3d(${visualDx}px, 0, 0)`
       const progress = Math.max(0, Math.min(1, 1 - Math.max(0, dx) / drawerWidth))
       $menuMask.style.opacity = String(progress)
     }

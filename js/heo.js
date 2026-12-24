@@ -327,8 +327,13 @@ var heo = {
         document.getElementById("todayCard") && document.getElementById("todayCard").classList.add("hide")
     },
     changeThemeColor: function(e) {
-        null !== document.querySelector('meta[name="theme-color"]') && (document.querySelector('meta[name="theme-color"]').setAttribute("content", e),
-        document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content", e))
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", e);
+        var appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (appleStatus) {
+            var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            appleStatus.setAttribute("content", isDark ? "black" : "default");
+        }
     },
     initThemeColor: function() {
         var isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -425,6 +430,22 @@ var heo = {
                 var pct = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
                 ap.seek(pct * ap.audio.duration);
             });
+            bar.addEventListener("keydown", function(ev) {
+                var ap = heo.getActiveAPlayer();
+                if (!ap || !ap.audio || !ap.audio.duration) return;
+                var step = 5;
+                if (ev.key === "ArrowRight" || ev.key === "ArrowUp") {
+                    ev.preventDefault();
+                    ap.seek(Math.min(ap.audio.duration, (ap.audio.currentTime || 0) + step));
+                } else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") {
+                    ev.preventDefault();
+                    ap.seek(Math.max(0, (ap.audio.currentTime || 0) - step));
+                }
+            });
+            window.addEventListener("resize", function() {
+                var p = document.getElementById("nav-music-popover");
+                if (p && p.classList.contains("open")) heo.positionMusicPopover();
+            }, { passive: true });
 
             document.addEventListener("click", function(ev) {
                 var p = document.getElementById("nav-music-popover");
@@ -605,12 +626,29 @@ var heo = {
             if (barEl) barEl.setAttribute("aria-valuenow", String(Math.round(pct)));
         }
     },
+    positionMusicPopover: function() {
+        var pop = document.getElementById("nav-music-popover");
+        var btn = document.querySelector("#nav-music-btn button");
+        if (!pop || !btn) return;
+        var r = btn.getBoundingClientRect();
+        var popW = pop.offsetWidth || 296;
+        var btnCenter = r.left + r.width / 2;
+        var left = Math.round(btnCenter - popW / 2);
+        var maxLeft = window.innerWidth - popW - 12;
+        left = Math.max(12, Math.min(left, maxLeft));
+        pop.style.left = left + "px";
+        pop.style.right = "auto";
+        var arrowX = Math.max(20, Math.min(popW - 20, Math.round(btnCenter - left)));
+        pop.style.setProperty("--nmp-arrow-x", arrowX + "px");
+        pop.style.transformOrigin = arrowX + "px top";
+    },
     toggleMusicPopover: function() {
         var pop = document.getElementById("nav-music-popover");
         if (!pop) return;
         if (pop.classList.contains("open")) {
             heo.closeMusicPopover(false);
         } else {
+            heo.positionMusicPopover();
             heo.syncMusicMeta();
             pop.classList.add("open");
             pop.setAttribute("aria-hidden", "false");

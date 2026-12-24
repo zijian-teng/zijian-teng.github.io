@@ -7,15 +7,16 @@ document.addEventListener('DOMContentLoaded', function () {
   let searchWidth = $searchEle && $searchEle.offsetWidth
 
   const adjustMenu = (change = false) => {
+    const $nav = document.getElementById('nav')
+    if (!$nav) return
     if (change) {
       blogNameWidth = $blogName && $blogName.offsetWidth
       menusWidth = $menusEle && $menusEle.offsetWidth
       searchWidth = $searchEle && $searchEle.offsetWidth
     }
-    const $nav = document.getElementById('nav')
     let t
-    if (window.innerWidth < 768) t = true
-    else t = blogNameWidth + menusWidth + searchWidth > $nav.offsetWidth - 120
+    if (window.innerWidth <= 768) t = true
+    else t = (blogNameWidth || 0) + (menusWidth || 0) + (searchWidth || 0) > $nav.offsetWidth - 120
 
     if (t) {
       $nav.classList.add('hide-menu')
@@ -27,7 +28,8 @@ document.addEventListener('DOMContentLoaded', function () {
   // 初始化header
   const initAdjust = () => {
     adjustMenu()
-    document.getElementById('nav').classList.add('show')
+    const $nav = document.getElementById('nav')
+    if ($nav) $nav.classList.add('show')
   }
 
   // sidebar menus — Native smooth open/close (zero JS touch hijacking)
@@ -687,12 +689,14 @@ document.addEventListener('DOMContentLoaded', function () {
         if (fontSizeVal >= 20) return
         newValue = fontSizeVal + 1
         document.documentElement.style.setProperty('--global-font-size', newValue + 'px')
-        !document.getElementById('nav').classList.contains('hide-menu') && adjustMenu(true)
+        const $nav = document.getElementById('nav')
+        $nav && !$nav.classList.contains('hide-menu') && adjustMenu(true)
       } else {
         if (fontSizeVal <= 10) return
         newValue = fontSizeVal - 1
         document.documentElement.style.setProperty('--global-font-size', newValue + 'px')
-        document.getElementById('nav').classList.contains('hide-menu') && adjustMenu(true)
+        const $nav = document.getElementById('nav')
+        $nav && $nav.classList.contains('hide-menu') && adjustMenu(true)
       }
 
       saveToLocal.set('global-font-size', newValue, 2)

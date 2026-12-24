@@ -355,71 +355,28 @@ function initBlog() {
     // AIEngine(),
     // addAIToggleListener()
 }
-document.addEventListener("touchstart", (e=>{
-    RemoveRewardMask()
-}
-), !1),
-$(document).unbind("keydown").bind("keydown", (function(e) {
-    if ((e.ctrlKey || e.metaKey) && 67 == e.keyCode && "" != selectTextNow)
-        return acy.snackbarShow("复制成功，复制和转载请标注本文地址"),
-        rm.rightmenuCopyText(selectTextNow),
-        !1
-}
-)),
-document.addEventListener("scroll", acy.throttle((function() {
-    heo.initThemeColor()
-}
-), 200)),
-navigator.serviceWorker && navigator.serviceWorker.getRegistrations && navigator.serviceWorker.getRegistrations().then((function(e) {
-    for (let t of e)
-        t.unregister()
-}
-)),
-window.addEventListener("resize", (function() {
-    document.querySelector("#waterfall") && heo.reflashEssayWaterFall()
-}
-)),
-$(".topGroup").hover((function() {}
-), (function() {
-    hoverOnCommentBarrage = !1;
-    var tc = document.getElementById("todayCard");
-    if (tc) {
-        tc.classList.remove("hide");
-        tc.style.zIndex = 1;
+if (!window.__blogexGlobalBound) {
+    window.__blogexGlobalBound = true;
+    document.addEventListener("scroll", acy.throttle((function() {
+        heo.initThemeColor()
     }
-}
-)),
-// document.getElementById("post-comment") && owoBig(),
-// "true" == localStorage.getItem("keyboardToggle") ? (document.querySelector("#consoleKeyboard").classList.add("on"),
-// heo_keyboard = !0) : (document.querySelector("#consoleKeyboard").classList.remove("on"),
-// heo_keyboard = !1),
-// addKeyShotListener(),
-// $("input").focus((function() {
-//     heo_intype = !0
-// }
-// )),
-// $("textarea").focus((function() {
-//     heo_intype = !0
-// }
-// )),
-// $("input").focusout((function() {
-//     heo_intype = !1
-// }
-// )),
-// $("textarea").focusout((function() {
-//     heo_intype = !1
-// }
-// )),
-// window.onfocus = function() {
-//     document.querySelector("#keyboard-tips").classList.remove("show")
-// }
-// ,
-document.addEventListener("pjax:click", (function() {
-    var catBar = document.getElementById("category-bar-items");
-    if (catBar) {
-        try { sessionStorage.setItem("catBarScrollLeft", String(catBar.scrollLeft)); } catch (err) {}
+    ), 200), { passive: true });
+    navigator.serviceWorker && navigator.serviceWorker.getRegistrations && navigator.serviceWorker.getRegistrations().then((function(e) {
+        for (let t of e)
+            t.unregister()
     }
-    typeof Pace !== "undefined" && Pace.restart(),
-    $(window).prop("keydown", null).off("keydown")
+    ));
+    window.addEventListener("resize", (function() {
+        document.querySelector("#waterfall") && heo.reflashEssayWaterFall()
+    }
+    ), { passive: true });
+    document.addEventListener("pjax:click", (function() {
+        var catBar = document.getElementById("category-bar-items");
+        if (catBar) {
+            try { sessionStorage.setItem("catBarScrollLeft", String(catBar.scrollLeft)); } catch (err) {}
+        }
+        typeof Pace !== "undefined" && Pace.restart(),
+        $(window).prop("keydown", null).off("keydown")
+    }
+    ));
 }
-));

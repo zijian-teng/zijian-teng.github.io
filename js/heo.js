@@ -331,22 +331,9 @@ var heo = {
         document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content", e))
     },
     initThemeColor: function() {
-        const e = window.scrollY || document.documentElement.scrollTop;
-        if (heo.is_Post()) {
-            if (e > 0) {
-                let e = getComputedStyle(document.documentElement).getPropertyValue("--heo-card-bg");
-                heo.changeThemeColor(e)
-            } else if (0 === e) {
-                let e = getComputedStyle(document.documentElement).getPropertyValue("--heo-main");
-                heo.changeThemeColor(e)
-            }
-        } else if (e > 0) {
-            let e = getComputedStyle(document.documentElement).getPropertyValue("--heo-card-bg");
-            heo.changeThemeColor(e)
-        } else if (0 === e) {
-            let e = getComputedStyle(document.documentElement).getPropertyValue("--heo-background");
-            heo.changeThemeColor(e)
-        }
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        var bg = getComputedStyle(document.documentElement).getPropertyValue("--heo-background").trim() || (isDark ? "#18171d" : "#f7f9fe");
+        heo.changeThemeColor(bg);
     },
     jumpTo: function(e) {
         $(document).ready((function() {

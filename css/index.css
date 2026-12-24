@@ -22700,7 +22700,7 @@ button:focus:not(:focus-visible) {
   color: var(--heo-fontcolor) !important;
 }
 
-/* Post hero category pills: 3.97:1 -> >=6.5:1 PASS over blue cover */
+/* Post hero category pills: 3.97:1 -> >=6.5:1 PASS over blue cover, synced single-layer hover */
 #page-header.post-bg #post-firstinfo span.post-meta-categories {
   min-height: 28px !important;
   height: auto !important;
@@ -22709,17 +22709,27 @@ button:focus:not(:focus-visible) {
   background: rgba(15, 23, 42, 0.34) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   color: #ffffff !important;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 95ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 #page-header.post-bg #post-firstinfo span.post-meta-categories a {
+  background: transparent !important;
   color: #ffffff !important;
   display: inline-flex !important;
   align-items: center !important;
   min-height: 20px !important;
+  transition: color 160ms ease !important;
 }
-#page-header.post-bg #post-firstinfo span.post-meta-categories:hover,
-#page-header.post-bg #post-firstinfo span.post-meta-categories:hover a {
+#page-header.post-bg #post-firstinfo span.post-meta-categories:hover {
   background: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.96) !important;
   color: #1e293b !important;
+}
+#page-header.post-bg #post-firstinfo span.post-meta-categories:hover a {
+  background: transparent !important;
+  color: #1e293b !important;
+}
+#page-header.post-bg #post-firstinfo span.post-meta-categories:active {
+  transform: scale(0.96) !important;
 }
 
 /* Desktop >=28px comfortable hit regions & >=13px above-fold legibility */
@@ -23499,8 +23509,12 @@ button:focus:not(:focus-visible) {
 }
 #rightside #rightside-config-show {
   display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
 }
-#rightside #go-up {
+#rightside #go-up,
+#rightside #mobile-toc-button {
   appearance: none;
   width: 42px !important;
   height: 42px !important;
@@ -23523,24 +23537,28 @@ button:focus:not(:focus-visible) {
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 160ms ease !important;
 }
-#rightside #go-up:hover {
+#rightside #go-up:hover,
+#rightside #mobile-toc-button:hover {
   background: var(--heo-main) !important;
   color: #ffffff !important;
   border-color: var(--heo-main) !important;
   transform: translateY(-2px) !important;
   box-shadow: 0 10px 24px rgba(66, 90, 239, 0.28) !important;
 }
-#rightside #go-up:active {
+#rightside #go-up:active,
+#rightside #mobile-toc-button:active {
   transform: scale(0.93) !important;
   transition: transform 95ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-[data-theme="dark"] #rightside #go-up {
+[data-theme="dark"] #rightside #go-up,
+[data-theme="dark"] #rightside #mobile-toc-button {
   background: #24262f !important;
   color: #f1f5f9 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44) !important;
 }
-[data-theme="dark"] #rightside #go-up:hover {
+[data-theme="dark"] #rightside #go-up:hover,
+[data-theme="dark"] #rightside #mobile-toc-button:hover {
   background: var(--heo-main) !important;
   color: #18171d !important;
   border-color: var(--heo-main) !important;
@@ -23551,7 +23569,8 @@ button:focus:not(:focus-visible) {
     right: 16px !important;
     bottom: calc(20px + var(--totop-lift, 0px) + env(safe-area-inset-bottom, 0px)) !important;
   }
-  #rightside #go-up {
+  #rightside #go-up,
+  #rightside #mobile-toc-button {
     width: 44px !important;
     height: 44px !important;
   }
@@ -23816,6 +23835,41 @@ button:focus:not(:focus-visible) {
 [data-theme="dark"] #page.music-page .aplayer .aplayer-list ol li .aplayer-list-index {
   color: #94a3b8 !important;
 }
+
+/* 32.9 Eliminate Mobile Blue Background Leak (Overscroll Top/Bottom & PJAX Flash) */
+html {
+  background-color: var(--heo-background) !important;
+}
+#page-header.post-bg {
+  position: relative !important;
+  overflow: hidden !important;
+}
+@media screen and (max-width: 768px) {
+  #page-header.post-bg .coverdiv,
+  .coverdiv {
+    position: absolute !important;
+    inset: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+  }
+  #page-header.post-bg #post-cover,
+  .post-bg #post-cover {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  #footer {
+    background: var(--heo-background) !important;
+  }
+}
+
 
 
 

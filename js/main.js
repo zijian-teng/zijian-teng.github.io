@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('nav').classList.add('show')
   }
 
-  // sidebar menus — Fluid Apple-style gesture drawer (1:1 tracking, rubber-band, momentum projection)
+  // sidebar menus — Native smooth open/close (zero JS touch hijacking)
   const sidebarFn = () => {
     const $toggleMenu = document.getElementById('toggle-menu')
     const $mobileSidebarMenus = document.getElementById('sidebar-menus')
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $mobileSidebarMenus.setAttribute('aria-modal', 'true')
     $mobileSidebarMenus.setAttribute('aria-label', '站点导航菜单')
 
-    // Inject accessible top close header for clear wayfinding (Apple HIG)
+    // Inject accessible top close header for clear wayfinding
     if (!$mobileSidebarMenus.querySelector('.drawer-header')) {
       const header = document.createElement('div')
       header.className = 'drawer-header'
@@ -59,17 +59,10 @@ document.addEventListener('DOMContentLoaded', function () {
       header.querySelector('.drawer-close-btn').addEventListener('click', () => closeMobileSidebar())
     }
 
-    // Apple Fluid Interfaces math (WWDC 2018)
-    const project = (vPxPerSec, decel = 0.998) => (vPxPerSec / 1000) * decel / (1 - decel)
-    const rubberband = (overshoot, dim, c = 0.55) => (overshoot * dim * c) / (dim + c * Math.abs(overshoot))
-
     function openMobileSidebar () {
       acy.sidebarPaddingR()
       $body.style.overflow = 'hidden'
-      $mobileSidebarMenus.style.transform = ''
-      $mobileSidebarMenus.classList.remove('is-dragging')
-      $menuMask.style.opacity = ''
-      acy.fadeIn($menuMask, 0.32)
+      acy.fadeIn($menuMask, 0.3)
       $mobileSidebarMenus.classList.add('open')
       if (toggleLink) toggleLink.setAttribute('aria-expanded', 'true')
     }
@@ -77,10 +70,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeMobileSidebar (restoreFocus = true) {
       $body.style.overflow = ''
       $body.style.paddingRight = ''
-      $mobileSidebarMenus.style.transform = ''
-      $mobileSidebarMenus.classList.remove('is-dragging', 'open')
-      $menuMask.style.opacity = ''
-      acy.fadeOut($menuMask, 0.28)
+      $mobileSidebarMenus.classList.remove('open')
+      acy.fadeOut($menuMask, 0.25)
       if (toggleLink) {
         toggleLink.setAttribute('aria-expanded', 'false')
         if (restoreFocus) {
@@ -107,83 +98,6 @@ document.addEventListener('DOMContentLoaded', function () {
         closeMobileSidebar()
       }
     })
-
-    // 1:1 Pointer/Touch swipe-to-dismiss with hysteresis, rubber-banding, and momentum projection
-    let startX = 0
-    let startY = 0
-    let tracking = false
-    let dragging = false
-    let drawerWidth = 300
-    let lastDx = 0
-    let samples = []
-
-    const onStart = (x, y) => {
-      if (!$mobileSidebarMenus.classList.contains('open')) return
-      tracking = true
-      dragging = false
-      startX = x
-      startY = y
-      lastDx = 0
-      drawerWidth = $mobileSidebarMenus.getBoundingClientRect().width || 300
-      samples = [{ x, t: performance.now() }]
-    }
-
-    const onMove = (x, y, preventDefaultFn) => {
-      if (!tracking) return
-      const dx = x - startX
-      const dy = y - startY
-      if (!dragging) {
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
-          tracking = false
-          return
-        }
-        if (Math.abs(dx) < 10) return
-        dragging = true
-        $mobileSidebarMenus.classList.add('is-dragging')
-      }
-      if (preventDefaultFn) preventDefaultFn()
-      const now = performance.now()
-      samples.push({ x, t: now })
-      while (samples.length > 2 && now - samples[0].t > 90) samples.shift()
-
-      lastDx = dx
-      const visualDx = dx >= 0 ? dx : -rubberband(Math.abs(dx), drawerWidth, 0.55)
-      $mobileSidebarMenus.style.transform = `translate3d(${visualDx}px, 0, 0)`
-      const progress = Math.max(0, Math.min(1, 1 - Math.max(0, dx) / drawerWidth))
-      $menuMask.style.opacity = String(progress)
-    }
-
-    const onEnd = () => {
-      if (!tracking) return
-      tracking = false
-      if (!dragging) return
-      dragging = false
-      $mobileSidebarMenus.classList.remove('is-dragging')
-
-      let velocity = 0
-      if (samples.length >= 2) {
-        const first = samples[0]
-        const last = samples[samples.length - 1]
-        const dt = (last.t - first.t) / 1000
-        if (dt > 0.005) velocity = (last.x - first.x) / dt
-      }
-      const projected = lastDx + project(velocity, 0.996)
-      if (projected > drawerWidth * 0.42 || (velocity > 420 && lastDx > 24)) {
-        closeMobileSidebar()
-      } else {
-        $mobileSidebarMenus.style.transform = ''
-        $menuMask.style.opacity = ''
-      }
-    }
-
-    $mobileSidebarMenus.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY)
-    }, { passive: true })
-    $mobileSidebarMenus.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, () => e.preventDefault())
-    }, { passive: false })
-    $mobileSidebarMenus.addEventListener('touchend', onEnd, { passive: true })
-    $mobileSidebarMenus.addEventListener('touchcancel', onEnd, { passive: true })
 
     window.addEventListener('resize', () => {
       if (acy.isHidden($toggleMenu)) {

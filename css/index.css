@@ -22631,19 +22631,13 @@ button:focus:not(:focus-visible) {
   font-size: 13px !important;
 }
 
-/* --- 31.6 Fluid Gesture-Driven Mobile Drawer (#sidebar-menus) (Emil §2, §3, §6, §9) --- */
+/* --- 31.6 Mobile Drawer (#sidebar-menus) --- */
 #sidebar #sidebar-menus {
   padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
-  background: rgba(247, 249, 254, 0.94) !important;
-  backdrop-filter: saturate(180%) blur(22px) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(22px) !important;
-  box-shadow: -12px 0 36px rgba(15, 23, 42, 0.14) !important;
-  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
-  touch-action: pan-y;
-}
-#sidebar #sidebar-menus.is-dragging {
-  transition: none !important;
+  background: var(--heo-background) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: -12px 0 32px rgba(15, 23, 42, 0.14) !important;
 }
 #sidebar #sidebar-menus .drawer-header {
   display: flex;
@@ -23884,17 +23878,22 @@ body,
 #sidebar #sidebar-menus {
   right: 0 !important;
   z-index: 1020 !important;
-  transform: translate3d(100%, 0, 0);
+  transform: translate3d(100%, 0, 0) !important;
   visibility: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 340ms linear !important;
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 280ms linear !important;
 }
 #sidebar #sidebar-menus.open {
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) !important;
   visibility: visible !important;
   transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0ms linear !important;
 }
 @media screen and (max-width: 768px) {

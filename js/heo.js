@@ -366,50 +366,291 @@ var heo = {
     //     // heoGPT.aiExplanation()
     // },
     initMusicControls: function() {
-        var navMusic = document.getElementById("nav-music");
-        if (!navMusic || navMusic.querySelector(".nav-music-controls")) return;
-        var controls = document.createElement("div");
-        controls.className = "nav-music-controls";
-        controls.innerHTML =
-            '<button type="button" class="nm-btn" data-act="prev" title="上一首" aria-label="上一首"><i class="fas fa-backward-step"></i></button>' +
-            '<button type="button" class="nm-btn nm-play" data-act="toggle" title="播放 / 暂停" aria-label="播放或暂停"><i class="fas fa-play"></i></button>' +
-            '<button type="button" class="nm-btn" data-act="next" title="下一首" aria-label="下一首"><i class="fas fa-forward-step"></i></button>';
-        controls.addEventListener("click", function(ev) {
-            ev.stopPropagation();
-            var btn = ev.target.closest(".nm-btn");
-            if (!btn) return;
-            var act = btn.getAttribute("data-act");
-            if (act === "prev") heo.musicSkipBack();
-            else if (act === "next") heo.musicSkipForward();
-            else if (act === "toggle") heo.musicToggle();
-        });
-        navMusic.appendChild(controls);
+        var navRight = document.getElementById("nav-right");
+        if (navRight && !document.getElementById("nav-music-btn")) {
+            var wrap = document.createElement("div");
+            wrap.className = "nav-button";
+            wrap.id = "nav-music-btn";
+            wrap.innerHTML =
+                '<button type="button" class="site-page nav-music-trigger" title="音乐播放器" aria-label="打开音乐播放器" aria-expanded="false" aria-controls="nav-music-popover">' +
+                '  <i class="fas fa-music nm-note-icon" aria-hidden="true"></i>' +
+                '  <span class="nm-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+                '</button>';
+            var searchBtn = document.getElementById("search-button");
+            if (searchBtn && searchBtn.parentNode === navRight) {
+                navRight.insertBefore(wrap, searchBtn);
+            } else {
+                navRight.insertBefore(wrap, navRight.firstChild);
+            }
+            wrap.querySelector("button").addEventListener("click", function(ev) {
+                ev.stopPropagation();
+                heo.toggleMusicPopover();
+            });
+        }
+
+        // Persistent popover directly under document.body (survives PJAX page switches!)
+        if (!document.getElementById("nav-music-popover")) {
+            var pop = document.createElement("div");
+            pop.id = "nav-music-popover";
+            pop.setAttribute("role", "dialog");
+            pop.setAttribute("aria-label", "迷你音乐播放器");
+            pop.setAttribute("aria-hidden", "true");
+            pop.innerHTML =
+                '<div class="nmp-top">' +
+                '  <div class="nmp-cover" id="nmp-cover"><i class="fas fa-music" aria-hidden="true"></i></div>' +
+                '  <div class="nmp-info">' +
+                '    <div class="nmp-title" id="nmp-title">网易云歌单</div>' +
+                '    <div class="nmp-artist" id="nmp-artist">点击下方播放</div>' +
+                '  </div>' +
+                '  <a class="nmp-page-link" href="/music/" title="打开完整歌单页" aria-label="打开完整歌单页">歌单 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' +
+                '</div>' +
+                '<div class="nmp-progress-row">' +
+                '  <span class="nmp-time" id="nmp-cur">0:00</span>' +
+                '  <div class="nmp-bar" id="nmp-bar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="nmp-bar-fill" id="nmp-bar-fill"></div></div>' +
+                '  <span class="nmp-time" id="nmp-dur">0:00</span>' +
+                '</div>' +
+                '<div class="nmp-controls">' +
+                '  <button type="button" class="nmp-btn" data-act="prev" title="上一首" aria-label="上一首"><i class="fas fa-backward-step" aria-hidden="true"></i></button>' +
+                '  <button type="button" class="nmp-btn nmp-play" data-act="toggle" title="播放 / 暂停" aria-label="播放或暂停"><i class="fas fa-play" aria-hidden="true"></i></button>' +
+                '  <button type="button" class="nmp-btn" data-act="next" title="下一首" aria-label="下一首"><i class="fas fa-forward-step" aria-hidden="true"></i></button>' +
+                '</div>';
+            document.body.appendChild(pop);
+
+            pop.addEventListener("click", function(ev) {
+                ev.stopPropagation();
+                var btn = ev.target.closest(".nmp-btn");
+                if (btn) {
+                    var act = btn.getAttribute("data-act");
+                    if (act === "prev") heo.musicSkipBack();
+                    else if (act === "next") heo.musicSkipForward();
+                    else if (act === "toggle") heo.musicToggle();
+                    return;
+                }
+                var link = ev.target.closest(".nmp-page-link");
+                if (link) heo.closeMusicPopover(false);
+            });
+
+            var bar = pop.querySelector("#nmp-bar");
+            bar.addEventListener("click", function(ev) {
+                var ap = heo.getActiveAPlayer();
+                if (!ap || !ap.audio || !ap.audio.duration) return;
+                var r = bar.getBoundingClientRect();
+                var pct = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+                ap.seek(pct * ap.audio.duration);
+            });
+
+            document.addEventListener("click", function(ev) {
+                var p = document.getElementById("nav-music-popover");
+                var t = document.getElementById("nav-music-btn");
+                if (!p || !p.classList.contains("open")) return;
+                if (p.contains(ev.target) || (t && t.contains(ev.target))) return;
+                heo.closeMusicPopover(false);
+            });
+            window.addEventListener("keydown", function(ev) {
+                if (ev.key === "Escape") {
+                    var p = document.getElementById("nav-music-popover");
+                    if (p && p.classList.contains("open")) {
+                        ev.preventDefault();
+                        heo.closeMusicPopover(true);
+                    }
+                }
+            });
+        }
+
+        if (!window.__navMusicPjaxBound) {
+            window.__navMusicPjaxBound = true;
+            // Hand off playing page-local player (QQ / NetEase on /music/) to persistent globalAP before PJAX replaces #body-wrap
+            document.addEventListener("pjax:send", function() {
+                var act = heo._activeAPlayer;
+                var glob = heo.getGlobalAPlayer();
+                if (act && glob && act !== glob) {
+                    try {
+                        var wasPlaying = act.audio && !act.audio.paused;
+                        var curTime = act.audio ? (act.audio.currentTime || 0) : 0;
+                        var idx = act.list && typeof act.list.index === "number" ? act.list.index : 0;
+                        var audios = act.list && act.list.audios ? act.list.audios.slice() : [];
+                        if (wasPlaying && audios.length) {
+                            act.pause();
+                            glob.list.clear();
+                            glob.list.add(audios);
+                            glob.list.switch(idx);
+                            heo._activeAPlayer = glob;
+                            heo._activeSource = heo._activeSource || "网易云音乐";
+                            glob.play();
+                            if (curTime > 1) {
+                                var seekOnce = function() {
+                                    try { glob.seek(curTime); } catch (e) {}
+                                    glob.audio && glob.audio.removeEventListener("canplay", seekOnce);
+                                };
+                                glob.audio && glob.audio.addEventListener("canplay", seekOnce);
+                            }
+                        } else {
+                            heo._activeAPlayer = glob;
+                            heo._activeSource = "网易云音乐";
+                        }
+                    } catch (e) {
+                        heo._activeAPlayer = glob;
+                        heo._activeSource = "网易云音乐";
+                    }
+                }
+            });
+            document.addEventListener("pjax:complete", function() {
+                heo.initMusicControls();
+                heo.syncMusicPlayIcon();
+                heo.syncMusicMeta();
+            });
+        }
+
+        heo.bindGlobalAPlayerEvents();
         heo.syncMusicPlayIcon();
+    },
+    getGlobalAPlayer: function() {
+        var meting = document.querySelector("#nav-music meting-js");
+        return meting && meting.aplayer ? meting.aplayer : null;
+    },
+    getActiveAPlayer: function() {
+        var act = heo._activeAPlayer;
+        if (act && act.container && document.contains(act.container)) {
+            return act;
+        }
+        heo._activeAPlayer = heo.getGlobalAPlayer();
+        if (!heo._activeSource) heo._activeSource = "网易云音乐";
+        return heo._activeAPlayer;
+    },
+    pauseOtherAPlayers: function(exceptAp) {
+        document.querySelectorAll("meting-js").forEach(function(m) {
+            var ap = m.aplayer;
+            if (ap && ap !== exceptAp && ap.audio && !ap.audio.paused) {
+                try { ap.pause(); } catch (e) {}
+            }
+        });
+    },
+    setActiveAPlayer: function(ap, sourceName) {
+        if (!ap) return;
+        heo._activeAPlayer = ap;
+        if (sourceName) heo._activeSource = sourceName;
+        heo_musicPlaying = Boolean(ap.audio && !ap.audio.paused);
+        heo.syncMusicPlayIcon();
+        heo.syncMusicMeta();
+    },
+    formatMusicTime: function(sec) {
+        if (!isFinite(sec) || sec < 0) return "0:00";
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return m + ":" + (s < 10 ? "0" : "") + s;
+    },
+    bindGlobalAPlayerEvents: function() {
+        if (window.__globalAPlayerBound) return;
+        var tries = 0;
+        var poll = function() {
+            var ap = heo.getGlobalAPlayer();
+            if (!ap) {
+                if (++tries < 80) setTimeout(poll, 300);
+                return;
+            }
+            if (window.__globalAPlayerBound) return;
+            window.__globalAPlayerBound = true;
+            if (!heo._activeAPlayer) {
+                heo._activeAPlayer = ap;
+                heo._activeSource = "网易云音乐";
+            }
+            ap.on("play", function() {
+                heo.pauseOtherAPlayers(ap);
+                heo.setActiveAPlayer(ap, heo._activeSource || "网易云音乐");
+            });
+            ap.on("pause", function() {
+                if (heo.getActiveAPlayer() === ap) {
+                    heo_musicPlaying = false;
+                    heo.syncMusicPlayIcon();
+                    heo.syncMusicMeta();
+                }
+            });
+            ap.on("ended", function() {
+                if (heo.getActiveAPlayer() === ap) {
+                    heo_musicPlaying = false;
+                    heo.syncMusicPlayIcon();
+                }
+            });
+            ap.on("listswitch", function() {
+                if (heo.getActiveAPlayer() === ap) setTimeout(function() { heo.syncMusicMeta(); }, 60);
+            });
+            ap.on("loadeddata", function() {
+                if (heo.getActiveAPlayer() === ap) heo.syncMusicMeta();
+            });
+            ap.on("timeupdate", function() {
+                if (heo.getActiveAPlayer() === ap) heo.syncMusicMeta();
+            });
+            heo.syncMusicMeta();
+        };
+        poll();
+    },
+    syncMusicMeta: function() {
+        var ap = heo.getActiveAPlayer();
+        var titleEl = document.getElementById("nmp-title");
+        var artistEl = document.getElementById("nmp-artist");
+        var coverEl = document.getElementById("nmp-cover");
+        var curEl = document.getElementById("nmp-cur");
+        var durEl = document.getElementById("nmp-dur");
+        var fillEl = document.getElementById("nmp-bar-fill");
+        var barEl = document.getElementById("nmp-bar");
+        if (!ap || !titleEl) return;
+        var idx = ap.list && typeof ap.list.index === "number" ? ap.list.index : 0;
+        var track = ap.list && ap.list.audios && ap.list.audios[idx];
+        var srcLabel = heo._activeSource || "网易云音乐";
+        if (track) {
+            titleEl.textContent = track.name || "未知曲目";
+            artistEl.textContent = (track.artist ? track.artist + " · " : "") + srcLabel;
+            if (track.cover && coverEl) {
+                var prev = coverEl.getAttribute("data-src");
+                if (prev !== track.cover) {
+                    coverEl.setAttribute("data-src", track.cover);
+                    coverEl.innerHTML = '<img src="' + track.cover + '" alt="" />';
+                }
+            }
+        }
+        if (ap.audio) {
+            var cur = ap.audio.currentTime || 0;
+            var dur = ap.audio.duration || 0;
+            var pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+            if (curEl) curEl.textContent = heo.formatMusicTime(cur);
+            if (durEl) durEl.textContent = heo.formatMusicTime(dur);
+            if (fillEl) fillEl.style.width = pct.toFixed(1) + "%";
+            if (barEl) barEl.setAttribute("aria-valuenow", String(Math.round(pct)));
+        }
+    },
+    toggleMusicPopover: function() {
+        var pop = document.getElementById("nav-music-popover");
+        if (!pop) return;
+        if (pop.classList.contains("open")) {
+            heo.closeMusicPopover(false);
+        } else {
+            heo.syncMusicMeta();
+            pop.classList.add("open");
+            pop.setAttribute("aria-hidden", "false");
+            var btn = document.querySelector("#nav-music-btn button");
+            if (btn) btn.setAttribute("aria-expanded", "true");
+        }
+    },
+    closeMusicPopover: function(restoreFocus) {
+        var pop = document.getElementById("nav-music-popover");
+        if (!pop) return;
+        pop.classList.remove("open");
+        pop.setAttribute("aria-hidden", "true");
+        var btn = document.querySelector("#nav-music-btn button");
+        if (btn) {
+            btn.setAttribute("aria-expanded", "false");
+            if (restoreFocus) {
+                requestAnimationFrame(function() { try { btn.focus(); } catch (e) {} });
+            }
+        }
     },
     initMusicPage: function() {
         var page = document.querySelector("#page.music-page");
         if (!page) return;
-        // Wire segmented tabs
-        var tabs = page.querySelectorAll(".music-tab");
         var sections = page.querySelectorAll(".music-section");
-        tabs.forEach(function(tab) {
-            if (tab.dataset.bound) return;
-            tab.dataset.bound = "1";
-            tab.addEventListener("click", function() {
-                var target = tab.getAttribute("data-target");
-                tabs.forEach(function(t) {
-                    var on = t.getAttribute("data-target") === target;
-                    t.classList.toggle("active", on);
-                    t.setAttribute("aria-selected", on ? "true" : "false");
-                });
-                sections.forEach(function(sec) {
-                    sec.classList.toggle("active", sec.getAttribute("data-source") === target);
-                });
-            });
-        });
-        // Enhance each Meting APlayer with transport buttons + live counts + playing glow
         sections.forEach(function(sec) {
             var src = sec.getAttribute("data-source");
+            var srcLabel = src === "qq" ? "QQ 音乐" : "网易云音乐";
             var meting = sec.querySelector("meting-js");
             if (!meting || meting.dataset.mpEnhanced) return;
             var tries = 0;
@@ -430,137 +671,153 @@ var heo = {
                     countEl.textContent = ap.list.audios.length + " 首";
                 }
 
-                // Inject decorative translucent music note watermark inside dark stage
-                if (!body.querySelector(".mp-watermark")) {
-                    var wm = document.createElement("i");
-                    wm.className = "fas fa-music mp-watermark";
-                    wm.setAttribute("aria-hidden", "true");
-                    body.appendChild(wm);
-                }
-
-                // Inject transport buttons (Prev / Play-Pause / Next)
-                if (!ctrl.querySelector(".mp-transport")) {
+                // Inject unified Apple-style 3-button transport row below progress bar (matching #nav-music-popover)
+                var info = body.querySelector(".aplayer-info");
+                if (info && !body.querySelector(".mp-transport")) {
                     var tr = document.createElement("div");
                     tr.className = "mp-transport";
                     tr.innerHTML =
-                        '<button type="button" class="mp-btn" data-act="prev" title="上一首" aria-label="上一首"><i class="fas fa-backward-step"></i></button>' +
-                        '<button type="button" class="mp-btn mp-play" data-act="toggle" title="播放 / 暂停" aria-label="播放或暂停"><i class="fas fa-play"></i></button>' +
-                        '<button type="button" class="mp-btn" data-act="next" title="下一首" aria-label="下一首"><i class="fas fa-forward-step"></i></button>';
+                        '<button type="button" class="mp-btn" data-act="prev" title="上一首" aria-label="上一首"><i class="fas fa-backward-step" aria-hidden="true"></i></button>' +
+                        '<button type="button" class="mp-btn mp-play" data-act="toggle" title="播放 / 暂停" aria-label="播放或暂停"><i class="fas fa-play" aria-hidden="true"></i></button>' +
+                        '<button type="button" class="mp-btn" data-act="next" title="下一首" aria-label="下一首"><i class="fas fa-forward-step" aria-hidden="true"></i></button>';
                     tr.addEventListener("click", function(ev) {
                         ev.stopPropagation();
                         var btn = ev.target.closest(".mp-btn");
                         if (!btn) return;
                         var act = btn.getAttribute("data-act");
-                        if (act === "prev") ap.skipBack();
-                        else if (act === "next") ap.skipForward();
-                        else if (act === "toggle") ap.toggle();
+                        heo.setActiveAPlayer(ap, srcLabel);
+                        if (act === "prev") {
+                            heo.pauseOtherAPlayers(ap);
+                            ap.skipBack();
+                        } else if (act === "next") {
+                            heo.pauseOtherAPlayers(ap);
+                            ap.skipForward();
+                        } else if (act === "toggle") {
+                            if (ap.audio && ap.audio.paused) heo.pauseOtherAPlayers(ap);
+                            ap.toggle();
+                        }
                     });
-                    ctrl.insertBefore(tr, ctrl.firstChild);
+                    body.appendChild(tr);
+                }
+
+                // Clicking album art also toggles playback cleanly
+                var pic = body.querySelector(".aplayer-pic");
+                if (pic && !pic.dataset.mpClickBound) {
+                    pic.dataset.mpClickBound = "1";
+                    pic.setAttribute("title", "点击播放 / 暂停");
                 }
 
                 var syncState = function() {
-                    var playing = ap.audio && !ap.audio.paused;
-                    body.classList.toggle("is-playing", !!playing);
-                    var icon = ctrl.querySelector(".mp-play i");
+                    var playing = Boolean(ap.audio && !ap.audio.paused);
+                    body.classList.toggle("is-playing", playing);
+                    sec.classList.toggle("is-playing", playing);
+                    var icon = body.querySelector(".mp-play i");
                     if (icon) icon.className = playing ? "fas fa-pause" : "fas fa-play";
                 };
-                ap.on("play", syncState);
-                ap.on("pause", syncState);
-                ap.on("ended", syncState);
-                syncState();
 
-                // Replace clunky default APlayer utility icons with crisp Apple/Lucide stroke SVGs
-                var ICONS = {
-                    volUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
-                    volDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
-                    volOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
-                    shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
-                    orderList: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
-                    loopAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
-                    loopOne: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>',
-                    loopNone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>'
-                };
-                var syncUtilIcons = function() {
-                    var tpl = ap.template || {};
-                    if (tpl.volumeButton) {
-                        var muted = ap.audio.muted || ap.audio.volume === 0;
-                        tpl.volumeButton.innerHTML = muted ? ICONS.volOff : (ap.audio.volume >= 0.7 ? ICONS.volUp : ICONS.volDown);
-                        tpl.volumeButton.classList.toggle("is-dim", muted);
-                        tpl.volumeButton.title = muted ? "取消静音" : "静音";
+                ap.on("play", function() {
+                    heo.pauseOtherAPlayers(ap);
+                    syncState();
+                    heo.setActiveAPlayer(ap, srcLabel);
+                });
+                ap.on("pause", function() {
+                    syncState();
+                    if (heo.getActiveAPlayer() === ap) {
+                        heo_musicPlaying = false;
+                        heo.syncMusicPlayIcon();
+                        heo.syncMusicMeta();
                     }
-                    if (tpl.order) {
-                        var isRand = ap.options.order === "random";
-                        tpl.order.innerHTML = isRand ? ICONS.shuffle : ICONS.orderList;
-                        tpl.order.title = isRand ? "随机播放（点击切换顺序）" : "顺序播放（点击切换随机）";
+                });
+                ap.on("ended", function() {
+                    syncState();
+                    if (heo.getActiveAPlayer() === ap) {
+                        heo_musicPlaying = false;
+                        heo.syncMusicPlayIcon();
                     }
-                    if (tpl.loop) {
-                        var lp = ap.options.loop;
-                        tpl.loop.innerHTML = lp === "one" ? ICONS.loopOne : (lp === "none" ? ICONS.loopNone : ICONS.loopAll);
-                        tpl.loop.classList.toggle("is-dim", lp === "none");
-                        tpl.loop.classList.toggle("is-accent", lp === "one");
-                        tpl.loop.title = lp === "one" ? "单曲循环" : (lp === "none" ? "不循环" : "列表循环");
-                    }
-                };
-                var deferSync = function() { setTimeout(syncUtilIcons, 0); };
-                if (ap.template) {
-                    ap.template.volumeButton && ap.template.volumeButton.addEventListener("click", deferSync);
-                    ap.template.order && ap.template.order.addEventListener("click", deferSync);
-                    ap.template.loop && ap.template.loop.addEventListener("click", deferSync);
-                    ap.template.volumeBarWrap && ap.template.volumeBarWrap.addEventListener("click", deferSync);
-                }
-                ap.on("volumechange", deferSync);
-                syncUtilIcons();
+                });
+                ap.on("listswitch", function() {
+                    setTimeout(function() {
+                        syncState();
+                        if (heo.getActiveAPlayer() === ap) heo.syncMusicMeta();
+                    }, 60);
+                });
+                ap.on("loadeddata", function() {
+                    if (heo.getActiveAPlayer() === ap) heo.syncMusicMeta();
+                });
+                ap.on("timeupdate", function() {
+                    if (heo.getActiveAPlayer() === ap) heo.syncMusicMeta();
+                });
+                syncState();
             };
             enhance();
         });
     },
     syncMusicPlayIcon: function() {
-        var playIcon = document.querySelector("#nav-music .nm-play i");
-        if (!playIcon) return;
-        playIcon.className = heo_musicPlaying ? "fas fa-pause" : "fas fa-play";
+        var playIcon = document.querySelector("#nav-music-popover .nmp-play i");
+        if (playIcon) {
+            playIcon.className = heo_musicPlaying ? "fas fa-pause" : "fas fa-play";
+        }
+        var navBtn = document.querySelector("#nav-music-btn .nav-music-trigger");
+        if (navBtn) {
+            navBtn.classList.toggle("is-playing", Boolean(heo_musicPlaying));
+            navBtn.setAttribute("aria-label", heo_musicPlaying ? "音乐播放中，点击打开播放器" : "打开音乐播放器");
+        }
+        var pop = document.getElementById("nav-music-popover");
+        if (pop) pop.classList.toggle("is-playing", Boolean(heo_musicPlaying));
+        var menuToggle = document.getElementById("menu-music-toggle");
+        if (menuToggle) {
+            menuToggle.innerHTML = heo_musicPlaying
+                ? '<i class="heofont icon-pause-fill"></i><span>暂停音乐</span>'
+                : '<i class="heofont icon-play-fill"></i><span>播放音乐</span>';
+        }
+        var consoleMusic = document.querySelector("#consoleMusic");
+        if (consoleMusic) consoleMusic.classList.toggle("on", Boolean(heo_musicPlaying));
     },
     musicToggle: function() {
-        const meting = document.querySelector("#nav-music meting-js");
-        if (!meting || !meting.aplayer) {
+        var ap = heo.getActiveAPlayer();
+        if (!ap) {
             acy.snackbarShow("音乐播放器加载中，请稍后再试", false, 2000);
             typeof rm !== "undefined" && rm.hideRightMenu();
             return;
         }
-        heo_musicPlaying ? (document.querySelector("#nav-music") && document.querySelector("#nav-music").classList.remove("playing"),
-        document.getElementById("menu-music-toggle") && (document.getElementById("menu-music-toggle").innerHTML = '<i class="heofont icon-play-fill"></i><span>播放音乐</span>'),
-        document.getElementById("nav-music-hoverTips") && (document.getElementById("nav-music-hoverTips").innerHTML = "音乐已暂停"),
-        document.querySelector("#consoleMusic") && document.querySelector("#consoleMusic").classList.remove("on"),
-        heo_musicPlaying = !1) : (document.querySelector("#nav-music") && document.querySelector("#nav-music").classList.add("playing"),
-        document.getElementById("menu-music-toggle") && (document.getElementById("menu-music-toggle").innerHTML = '<i class="heofont icon-pause-fill"></i><span>暂停音乐</span>'),
-        document.querySelector("#consoleMusic") && document.querySelector("#consoleMusic").classList.add("on"),
-        heo_musicPlaying = !0),
-        heo.syncMusicPlayIcon(),
-        meting.aplayer.toggle(),
-        typeof rm !== "undefined" && rm.hideRightMenu()
+        if (ap.audio && ap.audio.paused) {
+            heo.pauseOtherAPlayers(ap);
+        }
+        ap.toggle();
+        heo_musicPlaying = Boolean(ap.audio && !ap.audio.paused);
+        heo.syncMusicPlayIcon();
+        heo.syncMusicMeta();
+        typeof rm !== "undefined" && rm.hideRightMenu();
     },
     musicSkipBack: function() {
-        const meting = document.querySelector("meting-js");
-        if (meting && meting.aplayer) {
-            meting.aplayer.skipBack();
-            if (!heo_musicPlaying) {
-                heo_musicPlaying = !0;
-                document.querySelector("#nav-music") && document.querySelector("#nav-music").classList.add("playing");
+        var ap = heo.getActiveAPlayer();
+        if (ap) {
+            heo.pauseOtherAPlayers(ap);
+            ap.skipBack();
+            heo_musicPlaying = Boolean(ap.audio && !ap.audio.paused);
+            heo.syncMusicPlayIcon();
+            setTimeout(function() {
+                heo_musicPlaying = Boolean(ap.audio && !ap.audio.paused);
                 heo.syncMusicPlayIcon();
-            }
+                heo.syncMusicMeta();
+            }, 120);
         }
-        typeof rm !== "undefined" && rm.hideRightMenu()
+        typeof rm !== "undefined" && rm.hideRightMenu();
     },
     musicSkipForward: function() {
-        const meting = document.querySelector("meting-js");
-        if (meting && meting.aplayer) {
-            meting.aplayer.skipForward();
-            if (!heo_musicPlaying) {
-                heo_musicPlaying = !0;
-                document.querySelector("#nav-music") && document.querySelector("#nav-music").classList.add("playing");
+        var ap = heo.getActiveAPlayer();
+        if (ap) {
+            heo.pauseOtherAPlayers(ap);
+            ap.skipForward();
+            heo_musicPlaying = Boolean(ap.audio && !ap.audio.paused);
+            heo.syncMusicPlayIcon();
+            setTimeout(function() {
+                heo_musicPlaying = Boolean(ap.audio && !ap.audio.paused);
                 heo.syncMusicPlayIcon();
-            }
+                heo.syncMusicMeta();
+            }, 120);
         }
-        typeof rm !== "undefined" && rm.hideRightMenu()
+        typeof rm !== "undefined" && rm.hideRightMenu();
     },
     musicGetName: function() {
         for (var e = $(".aplayer-title"), t = [], o = e.length - 1; o >= 0; o--)

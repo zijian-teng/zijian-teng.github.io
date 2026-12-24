@@ -519,11 +519,26 @@ document.addEventListener('DOMContentLoaded', function () {
   const scrollFn = function () {
     const $rightside = document.getElementById('rightside')
     const innerHeight = window.innerHeight + 0
-    // console.log("滚动处理运行");
+
+    const syncBackToTop = (top) => {
+      if (!$rightside) return
+      $rightside.style.cssText = ''
+      $rightside.classList.toggle('show-totop', top > 240)
+      const footerBar = document.getElementById('footer-bar') || document.getElementById('footer')
+      let lift = 0
+      if (footerBar) {
+        const fr = footerBar.getBoundingClientRect()
+        if (fr.top < window.innerHeight) {
+          lift = Math.ceil(window.innerHeight - fr.top)
+        }
+      }
+      $rightside.style.setProperty('--totop-lift', lift + 'px')
+    }
+    syncBackToTop(window.scrollY || document.documentElement.scrollTop || 0)
 
     // 當滾動條小于 0 的時候
     if (document.body.scrollHeight <= innerHeight) {
-      $rightside.style.cssText = 'opacity: 1; transform: translateX(-38px)'
+      syncBackToTop(0)
       return
     }
 
@@ -540,6 +555,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.__mainScrollFn = acy.throttle(function (e) {
       const currentTop = window.scrollY || document.documentElement.scrollTop
       const isDown = scrollDirection(currentTop)
+      syncBackToTop(currentTop)
       if (currentTop > 0) {
         if (isDown) {
           if ($header.classList.contains('nav-visible')) $header.classList.remove('nav-visible')
@@ -559,11 +575,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (currentTop === 0) {
           $header.classList.remove('nav-fixed', 'nav-visible')
         }
-        $rightside.style.cssText = "opacity: ''; transform: ''"
-      }
-
-      if (document.body.scrollHeight <= innerHeight) {
-        $rightside.style.cssText = 'opacity: 1; transform: translateX(-38px)'
       }
     }, 100)
     window.addEventListener('scroll', window.__mainScrollFn, { passive: true })

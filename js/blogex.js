@@ -217,24 +217,34 @@ function initObserver() {
     )).observe(e)
 }
 var __percentTicking = false;
+function ensureReadingProgressBar() {
+    var nav = document.getElementById("nav");
+    if (!nav) return null;
+    var bar = document.getElementById("reading-progress-bar");
+    var isPost = Boolean(document.getElementById("post") || (typeof GLOBAL_CONFIG_SITE !== "undefined" && GLOBAL_CONFIG_SITE.isPost));
+    if (!isPost) {
+        if (bar) bar.remove();
+        return null;
+    }
+    if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "reading-progress-bar";
+        bar.setAttribute("aria-hidden", "true");
+        nav.appendChild(bar);
+    }
+    return bar;
+}
 function updatePercent() {
     __percentTicking = false;
-    let e = document.documentElement.scrollTop || window.pageYOffset
-      , t = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, document.body.offsetHeight, document.documentElement.offsetHeight, document.body.clientHeight, document.documentElement.clientHeight) - document.documentElement.clientHeight
-      , n = document.querySelector("#percent")
-      , navTotop = document.querySelector("#nav-totop")
-      , i = document.getElementById("footer");
-    if (!n || !navTotop) return;
-    let o = t > 0 ? Math.min(100, Math.max(0, Math.round(e / t * 100))) : 0;
-    var a = window.scrollY + document.documentElement.clientHeight;
-    if (e > 30 && ((i && i.offsetTop + i.offsetHeight / 2 < a) || o > 90)) {
-        navTotop.classList.add("long");
-        n.innerHTML = "返回顶部";
-    } else {
-        navTotop.classList.remove("long");
-        n.innerHTML = o;
+    var e = document.documentElement.scrollTop || window.pageYOffset;
+    var t = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, document.body.offsetHeight, document.documentElement.offsetHeight, document.body.clientHeight, document.documentElement.clientHeight) - document.documentElement.clientHeight;
+    var ratio = t > 0 ? Math.min(1, Math.max(0, e / t)) : 0;
+    var bar = ensureReadingProgressBar();
+    if (bar) {
+        bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+        bar.style.opacity = e > 24 ? "1" : "0";
     }
-    const endresult = t - e;
+    var endresult = t - e;
     endresult < 100 ? $(".needEndHide").addClass("hide") : $(".needEndHide").removeClass("hide");
 }
 function percent() {

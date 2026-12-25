@@ -5824,9 +5824,23 @@ html {
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  font-size: 12px;
+  font-size: 13.5px;
   flex-shrink: 0;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+.back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-badge i,
+.back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-badge i.fab {
+  font-size: 13.5px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  display: block !important;
+}
+.back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-badge.ch-500px i,
+.back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-badge.ch-github i {
+  font-size: 14.5px !important;
 }
 [data-theme="dark"] .back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-badge.ch-github {
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -21943,9 +21957,16 @@ html, body, #article-container, #article-container figure.highlight, #article-co
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 17px;
   color: #ffffff;
   flex-shrink: 0;
+}
+.ch-icon i,
+.ch-icon i.fab {
+  font-size: 17px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  display: block !important;
 }
 .ch-wechat { background: linear-gradient(135deg, #16a34a, #22c55e); }
 .ch-cnblogs { background: linear-gradient(135deg, #425aef, #3b82f6); }

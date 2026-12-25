@@ -23438,10 +23438,21 @@ button:focus:not(:focus-visible) {
 }
 
 /* Anchored-origin smooth popover animation on nav dropdowns (solid crisp surface, no frosted glass) */
+#nav .menus_items .menus_item > a.site-page {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#nav .menus_items .menus_item > a.site-page i.fa-chevron-down {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 #nav .menus_items .menus_item .menus_item_child {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
+  max-height: calc(100dvh - 76px) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
   transform-origin: top left !important;
   transform: translateY(-5px) scale(0.96) !important;
   opacity: 0 !important;
@@ -23459,11 +23470,30 @@ button:focus:not(:focus-visible) {
     transform 210ms cubic-bezier(0.16, 1, 0.3, 1),
     visibility 180ms linear !important;
 }
+#nav .menus_items .menus_item.is-open > .menus_item_child,
 #nav .menus_items .menus_item:focus-within > .menus_item_child {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
   transform: translateY(0) scale(1) !important;
+}
+#page-header #nav #menus > .menus_items > .menus_item.is-open > a.site-page {
+  background: rgba(66, 90, 239, 0.09) !important;
+  color: var(--heo-main) !important;
+}
+#page-header #nav #menus > .menus_items > .menus_item.is-open > a.site-page i.fa-chevron-down {
+  transform: rotate(180deg);
+}
+[data-theme="dark"] #page-header #nav #menus > .menus_items > .menus_item.is-open > a.site-page {
+  background: rgba(122, 162, 247, 0.16) !important;
+  color: #a5b4fc !important;
+}
+@media screen and (max-width: 1024px) {
+  #nav .menus_items .menus_item:nth-last-child(-n+2) .menus_item_child {
+    left: auto !important;
+    right: 0 !important;
+    transform-origin: top right !important;
+  }
 }
 @media (hover: hover) {
 #nav .menus_items .menus_item:hover > .menus_item_child {

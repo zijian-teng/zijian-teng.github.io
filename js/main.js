@@ -1,24 +1,32 @@
 document.addEventListener('DOMContentLoaded', function () {
-  const $blogName = document.getElementById('site-name')
-  let blogNameWidth = $blogName && $blogName.offsetWidth
-  const $menusEle = document.querySelector('#menus .menus_items')
-  let menusWidth = $menusEle && $menusEle.offsetWidth
-  const $searchEle = document.querySelector('#search-button')
-  let searchWidth = $searchEle && $searchEle.offsetWidth
+  let lastMeasuredMenusWidth = 0
 
   const adjustMenu = (change = false) => {
     const $nav = document.getElementById('nav')
     if (!$nav) return
-    if (change) {
-      blogNameWidth = $blogName && $blogName.offsetWidth
-      menusWidth = $menusEle && $menusEle.offsetWidth
-      searchWidth = $searchEle && $searchEle.offsetWidth
+    if (window.innerWidth <= 768) {
+      $nav.classList.add('hide-menu')
+      return
     }
-    let t
-    if (window.innerWidth <= 768) t = true
-    else t = (blogNameWidth || 0) + (menusWidth || 0) + (searchWidth || 0) > $nav.offsetWidth - 120
 
-    if (t) {
+    const $blogName = document.getElementById('site-name')
+    const $menusEle = document.querySelector('#menus .menus_items')
+    const $navRight = document.getElementById('nav-right')
+
+    // Temporarily reveal menus if hidden so we can measure real width after portrait->landscape rotation
+    const wasHidden = $nav.classList.contains('hide-menu')
+    if (wasHidden && (change || !lastMeasuredMenusWidth)) {
+      $nav.classList.remove('hide-menu')
+    }
+
+    const blogNameWidth = ($blogName && $blogName.offsetWidth) || 0
+    const liveMenusWidth = ($menusEle && $menusEle.offsetWidth) || 0
+    if (liveMenusWidth > 0) lastMeasuredMenusWidth = liveMenusWidth
+    const menusWidth = liveMenusWidth || lastMeasuredMenusWidth
+    const rightWidth = ($navRight && $navRight.offsetWidth) || 0
+
+    const shouldHide = blogNameWidth + menusWidth + rightWidth > $nav.offsetWidth - 48
+    if (shouldHide) {
       $nav.classList.add('hide-menu')
     } else {
       $nav.classList.remove('hide-menu')
@@ -88,24 +96,28 @@ document.addEventListener('DOMContentLoaded', function () {
       else openMobileSidebar()
     })
 
-    $menuMask.addEventListener('click', () => {
-      if ($mobileSidebarMenus.classList.contains('open')) {
-        closeMobileSidebar()
-      }
-    })
+    if (!window.__sidebarGlobalBound) {
+      window.__sidebarGlobalBound = true
+      $menuMask.addEventListener('click', () => {
+        if ($mobileSidebarMenus.classList.contains('open')) {
+          closeMobileSidebar()
+        }
+      })
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && $mobileSidebarMenus.classList.contains('open')) {
-        e.preventDefault()
-        closeMobileSidebar()
-      }
-    })
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && $mobileSidebarMenus.classList.contains('open')) {
+          e.preventDefault()
+          closeMobileSidebar()
+        }
+      })
 
-    window.addEventListener('resize', () => {
-      if (acy.isHidden($toggleMenu)) {
-        if ($mobileSidebarMenus.classList.contains('open')) closeMobileSidebar(false)
-      }
-    })
+      window.addEventListener('resize', () => {
+        const tm = document.getElementById('toggle-menu')
+        if (tm && acy.isHidden(tm)) {
+          if ($mobileSidebarMenus.classList.contains('open')) closeMobileSidebar(false)
+        }
+      })
+    }
   }
 
   // Global Accessibility Hydration (Apple HIG Lens 1: accessible names & clean keyboard tab order)
@@ -565,12 +577,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // toc元素點擊
     $cardToc.addEventListener('click', (e) => {
+      const $target = e.target.closest ? e.target.closest('.toc-link') : (e.target.classList.contains('toc-link') ? e.target : e.target.parentElement)
+      const href = $target && $target.getAttribute('href')
+      if (!href) return
       e.preventDefault()
-      const $target = e.target.classList.contains('toc-link')
-        ? e.target
-        : e.target.parentElement
-      acy.scrollToDest(acy.getEleTop(document.getElementById(decodeURI($target.getAttribute('href')).replace('#', ''))), 300)
-      if (window.innerWidth < 900) {
+      const headingEl = document.getElementById(decodeURI(href).replace('#', ''))
+      if (headingEl) acy.scrollToDest(acy.getEleTop(headingEl), 300)
+      if (window.innerWidth <= 900) {
         mobileToc.close()
       }
     })
@@ -735,9 +748,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /**
  * menu
- * 側邊欄sub-menu 展開/收縮
- * 解決menus在觸摸屏下，滑動屏幕menus_item_child不消失的問題（手機hover的bug)
+ * 側邊欄sub-menu 展開/收縮 & 頂部導航欄觸控/點擊二級菜單（修復 iPhone 橫屏 / iPad 無法展開）
  */
+  const closeAllNavDropdowns = (blurFocused = false) => {
+    document.querySelectorAll('#nav .menus_items .menus_item.is-open').forEach((item) => {
+      item.classList.remove('is-open')
+      const trigger = item.querySelector(':scope > a.site-page')
+      if (trigger) trigger.setAttribute('aria-expanded', 'false')
+    })
+    if (blurFocused && document.activeElement && document.activeElement.closest && document.activeElement.closest('#nav #menus')) {
+      try { document.activeElement.blur() } catch (e) {}
+    }
+  }
+
+  const syncNavDropdownAttrs = () => {
+    document.querySelectorAll('#nav .menus_items .menus_item').forEach((item) => {
+      const trigger = item.querySelector(':scope > a.site-page.group')
+      const child = item.querySelector(':scope > .menus_item_child')
+      if (trigger && child) {
+        trigger.setAttribute('aria-haspopup', 'true')
+        trigger.setAttribute('aria-expanded', item.classList.contains('is-open') ? 'true' : 'false')
+        child.style.display = ''
+      }
+    })
+  }
+
   const clickFnOfSubMenu = function () {
     document.querySelectorAll('#sidebar-menus .expand').forEach(function (e) {
       e.addEventListener('click', function () {
@@ -751,12 +786,72 @@ document.addEventListener('DOMContentLoaded', function () {
       })
     })
 
-    window.addEventListener('touchmove', function (e) {
-      const $menusChild = document.querySelectorAll('#nav .menus_item_child')
-      $menusChild.forEach(item => {
-        if (!acy.isHidden(item)) item.style.display = 'none'
-      })
+    if (window.__navDropdownBound) return
+    window.__navDropdownBound = true
+
+    let openScrollY = 0
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('#nav #menus .menus_item > a.site-page.group')
+      if (trigger) {
+        const item = trigger.parentElement
+        const child = item && item.querySelector(':scope > .menus_item_child')
+        if (child) {
+          e.preventDefault()
+          e.stopPropagation()
+          const willOpen = !item.classList.contains('is-open')
+          closeAllNavDropdowns(false)
+          if (willOpen) {
+            child.style.display = ''
+            item.classList.add('is-open')
+            trigger.setAttribute('aria-expanded', 'true')
+            openScrollY = window.scrollY || document.documentElement.scrollTop || 0
+          } else {
+            trigger.setAttribute('aria-expanded', 'false')
+            try { trigger.blur() } catch (err) {}
+          }
+          return
+        }
+      }
+
+      if (e.target.closest('#nav #menus .menus_item_child a')) {
+        closeAllNavDropdowns(true)
+        return
+      }
+
+      if (!e.target.closest('#nav #menus')) {
+        closeAllNavDropdowns(true)
+      }
     })
+
+    document.addEventListener('pointerout', (e) => {
+      if (e.pointerType !== 'mouse') return
+      const item = e.target && e.target.closest && e.target.closest('#nav #menus .menus_item.is-open')
+      if (!item) return
+      if (!e.relatedTarget || !item.contains(e.relatedTarget)) {
+        item.classList.remove('is-open')
+        const trigger = item.querySelector(':scope > a.site-page')
+        if (trigger) trigger.setAttribute('aria-expanded', 'false')
+      }
+    })
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllNavDropdowns(true)
+      }
+    })
+
+    window.addEventListener('scroll', () => {
+      if (!document.querySelector('#nav .menus_items .menus_item.is-open')) return
+      const curY = window.scrollY || document.documentElement.scrollTop || 0
+      if (Math.abs(curY - openScrollY) > 40) {
+        closeAllNavDropdowns(true)
+      }
+    }, { passive: true })
+
+    window.addEventListener('resize', () => closeAllNavDropdowns(false))
+    window.addEventListener('orientationchange', () => closeAllNavDropdowns(true))
+    document.addEventListener('pjax:send', () => closeAllNavDropdowns(true))
   }
 
   /**
@@ -937,8 +1032,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   const unRefreshFn = function () {
-    window.addEventListener('resize', adjustMenu)
-    window.addEventListener('orientationchange', () => { setTimeout(() => adjustMenu(true), 100) })
+    window.addEventListener('resize', () => adjustMenu(true))
+    window.addEventListener('orientationchange', () => { setTimeout(() => adjustMenu(true), 120) })
 
     clickFnOfSubMenu()
     GLOBAL_CONFIG.islazyload && lazyloadImg()
@@ -947,6 +1042,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   window.refreshFn = function () {
     initAdjust()
+    syncNavDropdownAttrs()
 
     if (GLOBAL_CONFIG_SITE.isPost) {
       GLOBAL_CONFIG_SITE.isToc && tocFn()

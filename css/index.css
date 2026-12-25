@@ -19120,9 +19120,6 @@ img.equipment-item-content-item-image {
   #nav-music:not(:hover):not(.playing) .aplayer .aplayer-body {
     padding: 0 7px !important;
   }
-  #footer-bar .footer-bar-links {
-    padding-left: 56px;
-  }
 }
 #nav-music #nav-music-hoverTips {
   display: none !important;
@@ -21662,11 +21659,6 @@ html, body, #article-container, #article-container figure.highlight, #article-co
   line-height: 1 !important;
   transition: color 0.18s ease !important;
 }
-#footer-bar .footer-bar-left .footer-bar-link {
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
-  color: var(--heo-fontcolor) !important;
-}
 @media (hover: hover) {
 #footer-bar .footer-bar-link:hover,
 #footer-bar .footer-bar-right a:hover {
@@ -23616,11 +23608,6 @@ button:focus:not(:focus-visible) {
   color: #475569 !important;
   line-height: 1.3 !important;
 }
-#footer-bar .footer-bar-left .footer-bar-link {
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  color: var(--heo-fontcolor) !important;
-}
 
 /* Post hero category pills: 3.97:1 -> >=6.5:1 PASS over blue cover, synced single-layer hover */
 #page-header.post-bg #post-firstinfo span.post-meta-categories {
@@ -23989,9 +23976,6 @@ button:focus:not(:focus-visible) {
 }
 [data-theme="dark"] #footer-bar .footer-bar-link {
   color: #cbd5e1 !important;
-}
-[data-theme="dark"] #footer-bar .footer-bar-left .footer-bar-link {
-  color: #f8fafc !important;
 }
 
 /* --- 31.10 System Accessibility Media Queries (Emil §14 & DickWu HIG) --- */

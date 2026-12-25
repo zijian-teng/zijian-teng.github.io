@@ -5811,8 +5811,25 @@ html {
 .back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-icon {
   width: 24px;
   height: 24px;
-  border-radius: 8px;
+  border-radius: 7px;
   background: var(--heo-none);
+  flex-shrink: 0;
+}
+
+.back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 12px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+[data-theme="dark"] .back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-badge.ch-github {
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .back-menu-list-groups .back-menu-list .back-menu-item .back-menu-item-text {

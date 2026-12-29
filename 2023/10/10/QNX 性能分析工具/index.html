@@ -1,0 +1,276 @@
+<!DOCTYPE html><html class="true" lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="content-language" content="zh-cn"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>QNX 性能分析工具 | Zijian's Blog</title><meta name="author" content="Zijian TENG"><meta name="copyright" content="Zijian TENG"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#f7f9fe"><meta name="description" content="汽车软件工程狮，C++ 程序猿，喜欢骑行、摄影"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://jsd.onmicrosoft.cn/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><script src="/lib/jquery/jquery.min.js"></script><script src="/js/heo.js"></script><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="shortcut icon" href="/img/favicon.ico"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><meta property="og:image" content="/img/cool-background-trianglify_rotate.png"><meta property="og:type" content="article"><meta property="og:title" content="Zijian TENG"><meta property="og:url" content="https://zijian-teng.github.io/2023/10/10/QNX%20%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7/"><meta property="og:site_name" content="Zijian TENG"><meta property="og:description" content="汽车软件工程狮，C++ 程序猿，喜欢骑行、摄影"><meta property="og:locale" content="zh_CN"><link rel="canonical" href="https://zijian-teng.github.io/2023/10/10/QNX%20%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7/"><script>const GLOBAL_CONFIG = {
+  author: `Zijian TENG`,
+  api: {"fcircle_random":"https://fcircle.acrylic.org.cn/randomfriend"},
+  root: '/',
+  post_root: "/:year/",
+  algolia: undefined,
+  twikoo: undefined,
+  localSearch: undefined,
+  translate: { "defaultEncoding": 2, "translateDelay": 0, "msgToTraditionalChinese": "简", "msgToSimplifiedChinese": "繁" },
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: true,
+    post: false
+  },
+  runtime: '',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+  jQuery: '/lib/jquery/jquery.min.js',
+  justifiedGallery: {
+    js: 'https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js',
+    css: 'https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css'
+  },
+  fancybox: {
+    js: 'https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.js',
+    css: 'https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.css'
+  }
+},
+  isPhotoFigcaption: true,
+  islazyload: false,
+  isAnchor: false,
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'QNX 性能分析工具 | Zijian TENG',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2023-10-13 14:09:00',
+  tcolor_mode: 'undefined',
+  tcolor: 'undefined'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style>
+</noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><link rel="stylesheet" href="/lib/heofont/iconfont.css"><script>var meting_api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r";</script><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg"></div><div id="console"><div class="close-btn" onclick="heo.hideConsole()" href="javascript:void(0);"><i class="fas fa-circle-xmark"></i></div><div class="console-card-group"><div class="console-card-group-right"><div class="console-card tags" onclick="heo.hideConsole()"><div class="card-content"><div class="author-content-item-tips">标签</div><span class="author-content-item-title">寻找感兴趣的领域</span></div><div class="card-tag-cloud"><a href="/tags/%E9%AA%91%E8%A1%8C/">骑行<sup>2</sup></a><a href="/tags/%E6%94%B9%E8%A3%85/">改装<sup>1</sup></a><a href="/tags/%E7%BE%8E%E5%88%A9%E8%BE%BE%E6%8C%91%E6%88%98%E8%80%85300/">美利达挑战者300<sup>1</sup></a><a href="/tags/%E5%8D%83%E5%B2%9B%E6%B9%96/">千岛湖<sup>1</sup></a></div></div><div class="console-card history" onclick="heo.hideConsole()"></div></div></div><div class="button-group"><div class="console-btn-item" id="consoleHideAside" onclick="heo.hideAsideBtn()" title="边栏显示控制"><a class="asideSwitch"><i class="fas fa-arrows-alt-h"></i></a></div><div class="console-btn-item" id="consoleMusic" onclick="heo.musicToggle()" title="音乐开关"><a class="music-switch"><i class="fas fa-music"></i></a></div></div><div class="console-mask" onclick="heo.hideConsole()" href="javascript:void(0);"></div></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">博客<div class="back-menu-list"><a class="back-menu-item" href="/" title="本站"><img class="back-menu-item-icon" loading="lazy" decoding="async" src="/img/favicon.svg" alt="本站"/><span class="back-menu-item-text">本站</span></a><a class="back-menu-item" href="https://www.cnblogs.com/tengzijian/" title="博客园" target="_blank" rel="noopener external nofollow noreferrer"><span class="back-menu-item-badge ch-cnblogs" aria-hidden="true"><i class="fas fa-blog"></i></span><span class="back-menu-item-text">博客园</span></a><a class="back-menu-item" href="https://500px.com/p/zijian_teng" title="500px" target="_blank" rel="noopener external nofollow noreferrer"><span class="back-menu-item-badge ch-500px" aria-hidden="true"><i class="fab fa-500px"></i></span><span class="back-menu-item-text">500px</span></a><a class="back-menu-item" href="https://github.com/zijian-teng" title="GitHub" target="_blank" rel="noopener external nofollow noreferrer"><span class="back-menu-item-badge ch-github" aria-hidden="true"><i class="fab fa-github"></i></span><span class="back-menu-item-text">GitHub</span></a></div></div></div></div><div class="menus_items"><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 我的</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw fas fa-user-astronaut"></i><span> 关于</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/collect/"><i class="fa-fw fas fa-bookmark"></i><span> 收藏</span></a></li><li><a class="site-page child" href="/equipment/"><i class="fa-fw fa-solid fa-gamepad"></i><span> 装备</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 文库</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-box-archive"></i><span> 所有分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 所有标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-inbox"></i><span> 时间轴</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 计算机基础</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/Linux/"><i class="fa-fw fas fa-laptop-code"></i><span> Linux</span></a></li><li><a class="site-page child" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%BC%96%E8%AF%91%E9%93%BE%E6%8E%A5/"><i class="fa-fw fa-solid fa-gears"></i><span> 编译链接</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> C++</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/C/C-%E6%83%AF%E7%94%A8%E6%B3%95/"><i class="fa-fw fas fa-book"></i><span> C++ 惯用法</span></a></li><li><a class="site-page child" href="/categories/C/C-%E6%A0%B8%E5%BF%83%E6%8C%87%E5%8D%97/"><i class="fa-fw fas fa-book"></i><span> C++ 核心指南</span></a></li><li><a class="site-page child" href="/categories/C/"><i class="fa-fw fas fa-folder"></i><span> C++ 合集</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 代码工匠</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/"><i class="fa-fw fas fa-compass-drafting"></i><span> 设计模式</span></a></li><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/"><i class="fa-fw fas fa-compass-drafting"></i><span> 设计原则</span></a></li><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/"><i class="fa-fw fas fa-compass-drafting"></i><span> 软件架构</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 汽车电子</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/"><i class="fa-fw fas fa-car"></i><span> SOA &amp; DDS</span></a></li><li><a class="site-page child" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/AUTOSAR-AP/"><i class="fa-fw fa-solid fa-car-side"></i><span> AUTOSAR AP</span></a></li></ul></div></div><span class="sidebar-menu-item-title">标签</span><div class="card-widget card-tags card-archives card-webinfo card-allinfo"><div class="item-headline"><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/%E9%AA%91%E8%A1%8C/">骑行<sup>2</sup></a><a href="/tags/%E6%94%B9%E8%A3%85/">改装<sup>1</sup></a><a href="/tags/%E7%BE%8E%E5%88%A9%E8%BE%BE%E6%8C%91%E6%88%98%E8%80%85300/">美利达挑战者300<sup>1</sup></a><a href="/tags/%E5%8D%83%E5%B2%9B%E6%B9%96/">千岛湖<sup>1</sup></a></div></div></div></div><div id="nav-music" onclick="heo.musicToggle()"><div id="nav-music-hoverTips">播放音乐</div><meting-js id="7861823420" server="netease" type="playlist" mutex="true" preload="none" theme="var(--heo-main)" data-lrctype="0" order="random"></meting-js></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('/img/cool-background-trianglify_rotate.png')"><nav class="show" id="nav"><div id="nav-group"><div id="blog_name"><a id="site-name" href="/" title="返回博客主页"><img class="nav-brand-logo" src="/img/favicon.svg" alt="ZJ"/><span>Zijian's <span class="brand-sub">Blog</span></span></a></div><div id="page-name-mask"><div id="page-name"><a id="page-name-text" onclick="acy.scrollToDest(0, 500)"><span>Zijian's Blog</span></a></div></div><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 我的</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw fas fa-user-astronaut"></i><span> 关于</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/collect/"><i class="fa-fw fas fa-bookmark"></i><span> 收藏</span></a></li><li><a class="site-page child" href="/equipment/"><i class="fa-fw fa-solid fa-gamepad"></i><span> 装备</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 文库</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-box-archive"></i><span> 所有分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 所有标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-inbox"></i><span> 时间轴</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 计算机基础</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/Linux/"><i class="fa-fw fas fa-laptop-code"></i><span> Linux</span></a></li><li><a class="site-page child" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%BC%96%E8%AF%91%E9%93%BE%E6%8E%A5/"><i class="fa-fw fa-solid fa-gears"></i><span> 编译链接</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> C++</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/C/C-%E6%83%AF%E7%94%A8%E6%B3%95/"><i class="fa-fw fas fa-book"></i><span> C++ 惯用法</span></a></li><li><a class="site-page child" href="/categories/C/C-%E6%A0%B8%E5%BF%83%E6%8C%87%E5%8D%97/"><i class="fa-fw fas fa-book"></i><span> C++ 核心指南</span></a></li><li><a class="site-page child" href="/categories/C/"><i class="fa-fw fas fa-folder"></i><span> C++ 合集</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 代码工匠</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/"><i class="fa-fw fas fa-compass-drafting"></i><span> 设计模式</span></a></li><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/"><i class="fa-fw fas fa-compass-drafting"></i><span> 设计原则</span></a></li><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/"><i class="fa-fw fas fa-compass-drafting"></i><span> 软件架构</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 汽车电子</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/"><i class="fa-fw fas fa-car"></i><span> SOA &amp; DDS</span></a></li><li><a class="site-page child" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/AUTOSAR-AP/"><i class="fa-fw fa-solid fa-car-side"></i><span> AUTOSAR AP</span></a></li></ul></div></div></div><div id="nav-right"><div class="nav-button" id="search-button"><a class="site-page social-icon search" onclick="window.siteSearch &amp;&amp; window.siteSearch.open()" title="站内搜索 (⌘K)" href="javascript:void(0);"><i class="fas fa-magnifying-glass"></i></a></div><div class="nav-button" id="nav-totop" onclick="acy.scrollToDest(0, 500)"><a class="totopbtn" data-pjax-state="data-pjax-state"><i class="heofont icon-arrow-up-line"></i><span id="percent"></span></a></div><div id="toggle-menu"><a class="site-page" data-pjax-state="data-pjax-state"><i class="heofont icon-menu-fill"></i></a></div></div></div></nav><div class="coverdiv" id="coverdiv"><img class="nolazyload entered loaded" id="post-cover" src="/img/cool-background-trianglify_rotate.png" alt="cover" data-ll-status="loaded"></div><div id="post-info"><div id="post-firstinfo"><div class="meta-firstline"><span class="post-meta-categories"><a class="post-meta-categories" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" data-pjax-state>计算机基础</a></span><span class="post-meta-categories"><a class="post-meta-categories" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/Linux/" data-pjax-state>Linux</a></span><div class="tag_share"></div></div></div><h1 class="post-title">QNX 性能分析工具</h1><div id="post-meta"><div class="meta-secondline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-calendar"></i><time class="post-meta-date-created" datetime="2023-10-10T07:04:00.000Z" title="发表于 2023-10-10 15:04:00">2023-10-10</time></span><span class="post-meta-wordcount" title="全文约 1611 字"><i class="fas fa-file-lines post-meta-icon"></i>1611 字</span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section></header><main class="layout" id="content-inner"><div id="post"><div><article class="post-content" id="article-container"><h1 id="QNX-性能分析工具"><a href="#QNX-性能分析工具" class="headerlink" title="QNX 性能分析工具"></a>QNX 性能分析工具</h1><h2 id="Summary"><a href="#Summary" class="headerlink" title="Summary"></a>Summary</h2><ul>
+<li>hogs：列出占用 CPU 的进程，可以统计内存占用【可单个进程】</li>
+<li>pidin：显示进程信息、系统信息、库信息。..【可单个进程】</li>
+<li>ps：显示进程信息【可单个进程】</li>
+<li>top：多核平均占用，不能针对单个进程？！</li>
+<li>ttop：和 top 类似，显示更多线程，单核占用率</li>
+<li>tracelogger</li>
+</ul>
+<h2 id="hogs"><a href="#hogs" class="headerlink" title="hogs"></a>hogs</h2><p>列出占用 CPU 的进程</p>
+<h3 id="参数"><a href="#参数" class="headerlink" title="参数"></a>参数</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">-m [e][t][p][s] 统计 ELF/STACK/SHARED/PRIVATE（默认） 内存映射，例如可以用 `-msp` 参数统计 shared 和 private 映射之和</span><br><span class="line">-S [c|m|p] 按照 CPU（默认）、内存、PID 排序</span><br><span class="line">-% &lt;num&gt; [c|m] 只显示 CPU（默认）或内存占用超过 num% 的进程</span><br><span class="line">---TLDR---</span><br><span class="line">-i &lt;iter&gt; 打印 iter 次</span><br><span class="line">-s &lt;sec&gt; 刷新间隔，默认 3</span><br></pre></td></tr></table></figure>
+
+<h3 id="例子"><a href="#例子" class="headerlink" title="例子"></a>例子</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 显示进程 39379114 及各个核的占用情况，每 1s 刷新一次</span></span><br><span class="line">hogs -s 1 39379114</span><br><span class="line"></span><br><span class="line"><span class="comment"># 统计 shared 和 private 内存映射，并按内存占用排序</span></span><br><span class="line">hogs -msp -Sm</span><br><span class="line"></span><br><span class="line"><span class="comment">#  显示 CPU 占用超过 10% 的进程</span></span><br><span class="line">hogs -% 10c</span><br></pre></td></tr></table></figure>
+
+<h3 id="输出列"><a href="#输出列" class="headerlink" title="输出列"></a>输出列</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">MSEC: 自上次结果以来，该进程运行的 ms 数</span><br><span class="line">PIDS: 本次迭代中，进程运行时间的占所有其他进程运行时间的百分比</span><br><span class="line">SYS: 本次迭代中，进程运行时间的占迭代时间的百分比</span><br><span class="line">MEMORY: 进程内存用量，取决于 -m 参数</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">     PID           NAME  MSEC PIDS  SYS       MEMORY</span><br><span class="line">39379107     MyProcess1   554   1%  18%  17288k   0%</span><br><span class="line">39358626     MyProcess2   779   2%  25%   7808k   0%</span><br><span class="line">39379114     MyProcess3   788   2%  26%  15960k   0%</span><br><span class="line">       0         [idle]  2409   6%  80%      0k   0%</span><br><span class="line">       1         [idle]  2976   8%  99%      0k   0%</span><br><span class="line">       2         [idle]  2942   8%  98%      0k   0%</span><br><span class="line">       3         [idle]  3003   8% 100%      0k   0%</span><br><span class="line">       4         [idle]  2993   8%  99%      0k   0%</span><br><span class="line">       5         [idle]  3007   8% 100%      0k   0%</span><br><span class="line">       6         [idle]  3021   8% 100%      0k   0%</span><br><span class="line">       7         [idle]  3013   8% 100%      0k   0%</span><br><span class="line">       8         [idle]  1795   4%  59%      0k   0%</span><br><span class="line">       9         [idle]   974   2%  32%      0k   0%</span><br><span class="line">      10         [idle]  1043   2%  34%      0k   0%</span><br><span class="line">      11         [idle]  3023   8% 100%      0k   0%</span><br></pre></td></tr></table></figure>
+
+<h2 id="pidin"><a href="#pidin" class="headerlink" title="pidin"></a>pidin</h2><p>显示进程信息，功能非常强大</p>
+<h3 id="参数-1"><a href="#参数-1" class="headerlink" title="参数"></a>参数</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">-F &quot;%a %b %N %p %J %B&quot;</span><br><span class="line">-fabNpJB 和 -F 类似，简化版</span><br><span class="line">-p prio 以 prio 优先级运行</span><br><span class="line">-P &lt;pid&gt; pid 可以是进程名或 PID</span><br></pre></td></tr></table></figure>
+
+<h3 id="例子-1"><a href="#例子-1" class="headerlink" title="例子"></a>例子</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 显示 MyProcess 进程的 pid、tid、线程名及完整路径</span></span><br><span class="line">pidin -fabhn -P MyProcess</span><br><span class="line"></span><br><span class="line"><span class="comment"># 显示系统信息（CPU、内存、进程、线程）</span></span><br><span class="line">pidin info</span><br><span class="line"></span><br><span class="line"><span class="comment"># 显示 MyProcess 进程库信息</span></span><br><span class="line">pidin -P MyProcess libs</span><br></pre></td></tr></table></figure>
+
+<h2 id="ps"><a href="#ps" class="headerlink" title="ps"></a>ps</h2><p>无参数：默认列：PID TTY TIME CMD<br>-a 打印和当前终端关联的进程信息<br>-A or -e 打印所有进程信息<br>-f 完整列，增加 UID PPID C STIME<br>-l 更详细的列</p>
+<p>UID        PID       PPID  C STIME TTY          TIME CMD<br>用户 ID 进程 ID 父进程 ID 启动时间 ？？累积 CPU 时间 完整命令</p>
+<blockquote>
+<p>ps 不显示僵尸进程，如果要查看僵尸进程，可以用 pidin</p>
+</blockquote>
+<h2 id="top"><a href="#top" class="headerlink" title="top"></a>top</h2><h3 id="参数-2"><a href="#参数-2" class="headerlink" title="参数"></a>参数</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">-t 显示线程名</span><br><span class="line">-z &lt;num&gt; 显示资源消耗最高的 num 个线程</span><br><span class="line">--- TLDR ---</span><br><span class="line">-b batch mode，用于后台，不响应“交互”按键，但是可以响应 Ctrl+C</span><br><span class="line">-d 不刷新屏幕，而是持续输出？</span><br><span class="line">-i &lt;number&gt; 刷新 number 次后自动结束</span><br><span class="line">-n &lt;node&gt; 在远程 node 上运行 top</span><br><span class="line">-p &lt;priority&gt; 以指定优先级运行</span><br></pre></td></tr></table></figure>
+
+<h3 id="例子-2"><a href="#例子-2" class="headerlink" title="例子"></a>例子</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 显示线程名、显示资源消耗最高的 40 个线程</span></span><br><span class="line">top -tz 40 | grep MyProcess</span><br></pre></td></tr></table></figure>
+
+<h3 id="交互"><a href="#交互" class="headerlink" title="交互"></a>交互</h3><p>可以进入 top 界面之后，按键交互。如果 top 带了 -b 参数则无法响应以下按键</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">? 或 h 显示帮助</span><br><span class="line">d 屏幕刷新间隔，默认 5s</span><br><span class="line">l 立即刷新</span><br><span class="line">k 杀进程</span><br><span class="line">n 显示的线程数，5~40，默认 10</span><br><span class="line">q 退出 top</span><br></pre></td></tr></table></figure>
+
+<h2 id="ttop"><a href="#ttop" class="headerlink" title="ttop"></a>ttop</h2><p>Thread Monitor</p>
+<h3 id="参数-3"><a href="#参数-3" class="headerlink" title="参数"></a>参数</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">-p 采样周期，单位 us，默认 1s（1000000）</span><br><span class="line">-r 刷新时间，单位 s，默认 3s</span><br><span class="line">-d 运行总时长，单位 s，默认 10s</span><br><span class="line">-l 在实时输出中，显示多少个线程，默认 20</span><br></pre></td></tr></table></figure>
+
+<h3 id="例子-3"><a href="#例子-3" class="headerlink" title="例子"></a>例子</h3><p>尽可能多地显示进程 36434092 的所有线程信息</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./ttop -l 200 | grep 36434092</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>注：ttop 显示的 CPU 占用率是相对一个核的，而 top 显示的 CPU 占用是平摊到所有核的</p>
+</blockquote>
+<h2 id="tracelogger"><a href="#tracelogger" class="headerlink" title="tracelogger"></a>tracelogger</h2><p>从 instrumented 内核接收事件，保存到文件（默认 &#x2F;dev&#x2F;shmem&#x2F;tracebuffer.kev，kev：kernel events）。然后可以在 Momentics 中分析。<br>在 Momentics 的 QNX System Profile 的 Perspective，Timeline 面板可以看到各个线程活动情况（nanosleep&#x2F;running&#x2F;condvar&#x2F;receive…）</p>
+<p>注：必须以 root 运行，必须是 instrumented 版本的 procnto（如 procnto*-instr），QNX Neutrino 7.0 之后只提供 instrumented</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><p><a target="_blank" rel="noopener" href="https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.ide.userguide/topic/analyze_performance.html">https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.ide.userguide/topic/analyze_performance.html</a></p>
+<p><a target="_blank" rel="noopener" href="https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.ide.userguide/topic/appprofiler_purpose.html">https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.ide.userguide/topic/appprofiler_purpose.html</a><br><a target="_blank" rel="noopener" href="https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.ide.userguide/topic/appprofiler_tool.html">https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.ide.userguide/topic/appprofiler_tool.html</a><br><a target="_blank" rel="noopener" href="https://www.qnx.com/developers/docs/7.0.0/index.html#com.qnx.doc.neutrino.user_guide/topic/fine_tuning.html">https://www.qnx.com/developers/docs/7.0.0/index.html#com.qnx.doc.neutrino.user_guide/topic/fine_tuning.html</a></p>
+<h1 id="QNX-性能分析"><a href="#QNX-性能分析" class="headerlink" title="QNX 性能分析"></a>QNX 性能分析</h1><p><a target="_blank" rel="noopener" href="https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.ide.userguide/topic/analyze_performance.html">https://www.qnx.com/developers/docs/7.1/#com.qnx.doc.ide.userguide/topic/analyze_performance.html</a></p>
+<p>Momentics 支持 Application Profiler 和  Valgrind-cachegrind</p>
+<p>可以</p>
+<ul>
+<li>监控性能：</li>
+<li>！profile 程序：可以分析函数调用情况及各个函数花费时间！！</li>
+<li>调查性能瓶颈：测量应用的缓存不命中、堆内存使用、如何和其他进程交互</li>
+</ul>
+<p>可以导出性能分析数据，</p>
+<h2 id="profile-应用"><a href="#profile-应用" class="headerlink" title="profile 应用"></a>profile 应用</h2><p>需要<br>从 IDE 启动，也可以 attach。</p>
+<h3 id="采样、函数调用计数"><a href="#采样、函数调用计数" class="headerlink" title="采样、函数调用计数"></a>采样、函数调用计数</h3><p>从 IDE 启动的都会固定周期报告 执行位置<br>相比测量函数 runtimes 开销更小，但不准确：两次采样间隔中间函数可能执行了很多次。也不能用于 timer-synchronized programs</p>
+<p>必须统计足够长的时间才能更准确<br>必须在编译和链接时，加上 -p 参数</p>
+<p>从命令行 profile（有很多限制！）<br>增加编译选项，拷到板子，设置 PROFDIR 环境变量，运行 binary。<br>注意：app 必须正常退出才能得到 gmon.out 文件。可以在收到信号时，调 exit()<br>限制：</p>
+<ul>
+<li>看不到各个线程！</li>
+<li>动态库结果没有！</li>
+<li>必需以 root 运行，否则没有 sampling info</li>
+</ul>
+<h3 id="测量函数运行时间"><a href="#测量函数运行时间" class="headerlink" title="测量函数运行时间"></a>测量函数运行时间</h3><p>进入、退出函数时，报告时间戳。相比采样执行位置，开销更大。用于多线程可能会改变时序、行为。<br>编译选项：-finstrument-functions<br>链接选项：-lprofilingS</p>
+<p>有些情况只能离线 profile，导出文件、导入 IDE</p>
+<ul>
+<li>host 和 target 不在一个网络</li>
+<li>target 上没有 qconn 服务</li>
+</ul>
+<h2 id="性能瓶颈分析"><a href="#性能瓶颈分析" class="headerlink" title="性能瓶颈分析"></a>性能瓶颈分析</h2><p>之前的profile结果告诉你那个函数时间长，接下来需要进一步分析为什么函数慢</p>
+<p>常见的导致性能问题的原因：</p>
+<ul>
+<li>大量的堆使用。分配、释放堆空间，可以看 heap usage</li>
+<li>受其他进程影响：可以查看内核 event trace，看是否有 饥饿、优先级反转等问题</li>
+<li>缓存不命中：Valgrind Cachegrind</li>
+</ul>
+<h2 id="Momentics-Valgrind"><a href="#Momentics-Valgrind" class="headerlink" title="Momentics + Valgrind"></a>Momentics + Valgrind</h2><p>可以分析</p>
+<ul>
+<li>Memcheck：内存泄漏</li>
+<li>Massif：堆内存使用</li>
+<li>Helgrind：线程同步问题</li>
+<li>Cachegrind：缓存使用</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author_group"><a class="post-copyright__author_img" href="/about/"><img class="post-copyright__author_img_back entered loading" src="/img/avatar.jpg" data-ll-status="loading"></a><div class="post-copyright__author_name">Zijian TENG</div><div class="post-copyright__author_desc">汽车软件工程狮，C++ 程序猿，喜欢骑行、摄影</div></div><div class="post-copyright__notice"><span class="post-copyright-info">本文是原创文章，采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>协议，完整转载请注明来自<a href="/" target="_blank">Zijian TENG</a></span></div></div><nav class="pagination-post needEndHide" id="pagination"><div class="prev-post pull-left"><a href="/2023/10/14/macOS%20%E5%AE%89%E8%A3%85%20clang-tidy/"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">macOS 安装 clang-tidy</div></div></a></div><div class="next-post pull-right"><a href="/2023/10/06/CSS%20%E5%9F%BA%E7%A1%80%205%20-%20CSS%20%E9%80%89%E6%8B%A9%E5%99%A8/"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">CSS 基础 5 - CSS 选择器</div></div></a></div></nav></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="card-content"><div class="card-info-avatar is-center"><div class="author-info__top-group"><div class="author-info__sayhi" id="author-info__sayhi" onclick="heo.changeSayHelloText()"></div></div></div><div class="avatar-img-group"><div class="avatar-img" id="lottie_avatar"><img src="/img/avatar.jpg" alt="Zijian"/></div><div class="avatar-sticker"><img class="avatar-sticker-img entered loading" src="/img/avatar_sticker.png" alt="status"/></div></div><div class="author-info__description_group"><div class="author-info__description">有一个绘画筑起的城堡</div><div class="author-info__description">城堡里藏着单纯安静</div><div class="author-info__description">藏着一群人的生活和梦想</div><div class="author-info__description">——『苹果树下』</div></div><div class="author-info__bottom-group"><a class="author-info__bottom-group-left" href="/about"><div class="author-info__name">Zijian</div><div class="author-info__desc">好记性如烂笔头</div></a><div class="card-info-social-icons is-center"><a class="social-icon" href="https://github.com/zijian-teng" rel="external nofollow" target="_blank" title="GitHub"><i class="fab fa-github"></i></a><a class="social-icon" href="https://www.cnblogs.com/tengzijian/" rel="external nofollow" target="_blank" title="博客园"><i class="fas fa-blog"></i></a><a class="social-icon" href="https://500px.com/p/zijian_teng" rel="external nofollow" target="_blank" title="500px"><i class="fab fa-500px"></i></a></div></div></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content is-expand"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#QNX-%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7"><span class="toc-text">QNX 性能分析工具</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Summary"><span class="toc-text">Summary</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#hogs"><span class="toc-text">hogs</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0"><span class="toc-text">参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E5%AD%90"><span class="toc-text">例子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E5%88%97"><span class="toc-text">输出列</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#pidin"><span class="toc-text">pidin</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0-1"><span class="toc-text">参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E5%AD%90-1"><span class="toc-text">例子</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ps"><span class="toc-text">ps</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#top"><span class="toc-text">top</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0-2"><span class="toc-text">参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E5%AD%90-2"><span class="toc-text">例子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%A4%E4%BA%92"><span class="toc-text">交互</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ttop"><span class="toc-text">ttop</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0-3"><span class="toc-text">参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E5%AD%90-3"><span class="toc-text">例子</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#tracelogger"><span class="toc-text">tracelogger</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-text">Reference</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#QNX-%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90"><span class="toc-text">QNX 性能分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#profile-%E5%BA%94%E7%94%A8"><span class="toc-text">profile 应用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E3%80%81%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8%E8%AE%A1%E6%95%B0"><span class="toc-text">采样、函数调用计数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%8B%E9%87%8F%E5%87%BD%E6%95%B0%E8%BF%90%E8%A1%8C%E6%97%B6%E9%97%B4"><span class="toc-text">测量函数运行时间</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%A7%E8%83%BD%E7%93%B6%E9%A2%88%E5%88%86%E6%9E%90"><span class="toc-text">性能瓶颈分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Momentics-Valgrind"><span class="toc-text">Momentics + Valgrind</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><div class="content"><a class="title" href="/2026/12/28/merida-challenger-300-modification/" title="美利达挑战者 300 改装全记录：从 14.25kg 到 8.185kg">美利达挑战者 300 改装全记录：从 14.25kg 到 8.185kg</a></div></div><div class="aside-list-item"><div class="content"><a class="title" href="/2023/11/04/hello-world/" title="Hello World">Hello World</a></div></div><div class="aside-list-item"><div class="content"><a class="title" href="/2023/10/30/qiandaolake2/" title="千岛湖骑行记">千岛湖骑行记</a></div></div><div class="aside-list-item"><div class="content"><a class="title" href="/2023/10/23/node.js%20%E5%91%BD%E4%BB%A4%E5%BF%85%E9%A1%BB%E5%8A%A0%20npx%20%E6%89%8D%E8%83%BD%E6%89%A7%E8%A1%8C/" title="node.js 命令必须加 npx 才能执行">node.js 命令必须加 npx 才能执行</a></div></div><div class="aside-list-item"><div class="content"><a class="title" href="/2023/10/14/macOS%20%E5%AE%89%E8%A3%85%20clang-tidy/" title="macOS 安装 clang-tidy">macOS 安装 clang-tidy</a></div></div></div></div></div></div></main><footer id="footer"><div id="footer_deal"></div><div id="footer-bar"><div class="footer-bar-links"><div class="footer-bar-left"><div id="footer-bar-tips"></div><a class="footer-bar-link" target="_blank" href="https://hexo.io" rel="noopener external nofollow noreferrer">Powered by Hexo &amp; Butterfly</a></div><div class="footer-bar-right"><a class="footer-bar-link cc" href="/" title="Copyright"><i class="fa-regular fa-copyright"></i><i class="fa-brands fa-creative-commons-by"></i><i class="fa-brands fa-creative-commons-nc"></i><i class="fa-brands fa-creative-commons-nd"></i></a></div></div></div><div id="quit-box" onclick="RemoveRewardMask()" style="display: none"></div><div class="comment-barrage"></div></footer></div><div id="rightside" style="opacity: 1; transform: translateX(-38px);"><div id="rightside-config-hide"><button id="hide-aside-btn" type="button" title="侧栏显隐"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><i class="fas fa-arrow-up"></i></button></div></div><!-- 右键菜单--><div class="js-pjax"><div id="rightMenu" style="top: 116px; left: 485px;"><div class="rightMenu-group rightMenu-small"><div class="rightMenu-item" id="menu-backward"><i class="heofont icon-arrow-left-line"></i></div><div class="rightMenu-item" id="menu-forward"><i class="heofont icon-arrow-right-line"></i></div><div class="rightMenu-item" id="menu-refresh"><i class="heofont icon-restart-line" style="font-size: 19px;"></i></div><div class="rightMenu-item" id="menu-top"><i class="heofont icon-arrow-up-line"></i></div></div><div class="rightMenu-group rightMenu-line rightMenuPlugin"><div class="rightMenu-item" id="menu-newwindow"><i class="heofont icon-window-fill"></i><span>新窗口打开</span></div><div class="rightMenu-item" id="menu-copylink"><i class="heofont icon-link"></i><span>复制链接地址</span></div><div class="rightMenu-item" id="menu-copyimg"><i class="heofont icon-file-copy-fill"></i><span>复制此图片</span></div><div class="rightMenu-item" id="menu-music-toggle"><i class="heofont icon-play-fill"></i><span>播放音乐</span></div><div class="rightMenu-item" id="menu-music-back"><i class="heofont icon-skip-back-fill"></i><span>切换到上一首</span></div><div class="rightMenu-item" id="menu-music-forward"><i class="heofont icon-skip-forward-fill"></i><span>切换到下一首</span></div><div class="rightMenu-item" id="menu-music-playlist" onclick="window.open('https://music.163.com/#/playlist?app_version=8.8.36&amp;id=7861823420', '_blank');"><i class="heofont icon-play-list-2-line"></i><span>查看所有歌曲</span></div><div class="rightMenu-item" id="menu-music-copyMusicName"><i class="heofont icon-file-copy-fill"></i><span>复制歌名</span></div></div><div class="rightMenu-group rightMenu-line rightMenuOther"><a class="rightMenu-item menu-Link" id="menu-randomPost" data-pjax-state="data-pjax-state"><i class="heofont icon-signal-tower-fill"></i><span>随便逛逛</span></a><a class="rightMenu-item menu-link" href="/categories/"><i class="heofont icon-checkbox-multiple-blank-fill"></i><span>博客分类</span></a><a class="rightMenu-item menu-link" href="/tags/"><i class="heofont icon-price-tag-3-fill"></i><span>文章标签</span></a></div></div><div id="rightmenu-mask"></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script charset="utf-8" data-pjax src="/js/blogex.js"></script><div class="js-pjax"></div><link rel="stylesheet" href="/lib/aplayer/APlayer.min.css" media="print" onload="this.media='all'"><script src="/lib/aplayer/APlayer.min.js"></script><script src="/lib/aplayer/Meting2.min.js"></script><script src="/lib/pjax/pjax.min.js"></script><script>let pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+
+  // removeEventListener scroll 
+  window.tocScrollFn && window.removeEventListener('scroll', window.tocScrollFn)
+  window.scrollCollect && window.removeEventListener('scroll', scrollCollect)
+
+  typeof preloader === 'object' && preloader.initLoading()
+  document.getElementById('rightside').style.cssText = "opacity: ''; transform: ''"
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  typeof disqusjs === 'object' && disqusjs.destroy()
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+  typeof chatBtnFn === 'function' && chatBtnFn()
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+
+  typeof preloader === 'object' && preloader.endLoading()
+})
+
+document.addEventListener('pjax:error', (e) => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script><script src="/js/rightmenu.js"></script><script data-pjax src="/zhheo/random.js"></script></div><script defer src="/js/site-search.js"></script></body></html>

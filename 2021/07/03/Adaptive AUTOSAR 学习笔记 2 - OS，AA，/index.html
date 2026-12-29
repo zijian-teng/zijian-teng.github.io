@@ -1,0 +1,240 @@
+<!DOCTYPE html><html class="true" lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta http-equiv="content-language" content="zh-cn"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>Adaptive AUTOSAR 学习笔记 2 - OS，AA， | Zijian's Blog</title><meta name="author" content="Zijian TENG"><meta name="copyright" content="Zijian TENG"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#f7f9fe"><meta name="description" content="汽车软件工程狮，C++ 程序猿，喜欢骑行、摄影"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://jsd.onmicrosoft.cn/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><script src="/lib/jquery/jquery.min.js"></script><script src="/js/heo.js"></script><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="shortcut icon" href="/img/favicon.ico"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><meta property="og:image" content="/img/cool-background-trianglify_rotate.png"><meta property="og:type" content="article"><meta property="og:title" content="Zijian TENG"><meta property="og:url" content="https://zijian-teng.github.io/2021/07/03/Adaptive%20AUTOSAR%20%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0%202%20-%20OS%EF%BC%8CAA%EF%BC%8C/"><meta property="og:site_name" content="Zijian TENG"><meta property="og:description" content="汽车软件工程狮，C++ 程序猿，喜欢骑行、摄影"><meta property="og:locale" content="zh_CN"><link rel="canonical" href="https://zijian-teng.github.io/2021/07/03/Adaptive%20AUTOSAR%20%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0%202%20-%20OS%EF%BC%8CAA%EF%BC%8C/"><script>const GLOBAL_CONFIG = {
+  author: `Zijian TENG`,
+  api: {"fcircle_random":"https://fcircle.acrylic.org.cn/randomfriend"},
+  root: '/',
+  post_root: "/:year/",
+  algolia: undefined,
+  twikoo: undefined,
+  localSearch: undefined,
+  translate: { "defaultEncoding": 2, "translateDelay": 0, "msgToTraditionalChinese": "简", "msgToSimplifiedChinese": "繁" },
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: true,
+    post: false
+  },
+  runtime: '',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+  jQuery: '/lib/jquery/jquery.min.js',
+  justifiedGallery: {
+    js: 'https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js',
+    css: 'https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css'
+  },
+  fancybox: {
+    js: 'https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.js',
+    css: 'https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.css'
+  }
+},
+  isPhotoFigcaption: true,
+  islazyload: false,
+  isAnchor: false,
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Adaptive AUTOSAR 学习笔记 2 - OS，AA， | Zijian TENG',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: false,
+  postUpdate: '2021-07-24 11:08:00',
+  tcolor_mode: 'undefined',
+  tcolor: 'undefined'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style>
+</noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><link rel="stylesheet" href="/lib/heofont/iconfont.css"><script>var meting_api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r";</script><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg"></div><div id="console"><div class="close-btn" onclick="heo.hideConsole()" href="javascript:void(0);"><i class="fas fa-circle-xmark"></i></div><div class="console-card-group"><div class="console-card-group-right"><div class="console-card tags" onclick="heo.hideConsole()"><div class="card-content"><div class="author-content-item-tips">标签</div><span class="author-content-item-title">寻找感兴趣的领域</span></div><div class="card-tag-cloud"><a href="/tags/%E9%AA%91%E8%A1%8C/">骑行<sup>2</sup></a><a href="/tags/%E6%94%B9%E8%A3%85/">改装<sup>1</sup></a><a href="/tags/%E7%BE%8E%E5%88%A9%E8%BE%BE%E6%8C%91%E6%88%98%E8%80%85300/">美利达挑战者300<sup>1</sup></a><a href="/tags/%E5%8D%83%E5%B2%9B%E6%B9%96/">千岛湖<sup>1</sup></a></div></div><div class="console-card history" onclick="heo.hideConsole()"></div></div></div><div class="button-group"><div class="console-btn-item" id="consoleHideAside" onclick="heo.hideAsideBtn()" title="边栏显示控制"><a class="asideSwitch"><i class="fas fa-arrows-alt-h"></i></a></div><div class="console-btn-item" id="consoleMusic" onclick="heo.musicToggle()" title="音乐开关"><a class="music-switch"><i class="fas fa-music"></i></a></div></div><div class="console-mask" onclick="heo.hideConsole()" href="javascript:void(0);"></div></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">博客<div class="back-menu-list"><a class="back-menu-item" href="/" title="本站"><img class="back-menu-item-icon" loading="lazy" decoding="async" src="/img/favicon.svg" alt="本站"/><span class="back-menu-item-text">本站</span></a><a class="back-menu-item" href="https://www.cnblogs.com/tengzijian/" title="博客园" target="_blank" rel="noopener external nofollow noreferrer"><span class="back-menu-item-badge ch-cnblogs" aria-hidden="true"><i class="fas fa-blog"></i></span><span class="back-menu-item-text">博客园</span></a><a class="back-menu-item" href="https://500px.com/p/zijian_teng" title="500px" target="_blank" rel="noopener external nofollow noreferrer"><span class="back-menu-item-badge ch-500px" aria-hidden="true"><i class="fab fa-500px"></i></span><span class="back-menu-item-text">500px</span></a><a class="back-menu-item" href="https://github.com/zijian-teng" title="GitHub" target="_blank" rel="noopener external nofollow noreferrer"><span class="back-menu-item-badge ch-github" aria-hidden="true"><i class="fab fa-github"></i></span><span class="back-menu-item-text">GitHub</span></a></div></div></div></div><div class="menus_items"><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 我的</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw fas fa-user-astronaut"></i><span> 关于</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/collect/"><i class="fa-fw fas fa-bookmark"></i><span> 收藏</span></a></li><li><a class="site-page child" href="/equipment/"><i class="fa-fw fa-solid fa-gamepad"></i><span> 装备</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 文库</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-box-archive"></i><span> 所有分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 所有标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-inbox"></i><span> 时间轴</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 计算机基础</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/Linux/"><i class="fa-fw fas fa-laptop-code"></i><span> Linux</span></a></li><li><a class="site-page child" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%BC%96%E8%AF%91%E9%93%BE%E6%8E%A5/"><i class="fa-fw fa-solid fa-gears"></i><span> 编译链接</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> C++</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/C/C-%E6%83%AF%E7%94%A8%E6%B3%95/"><i class="fa-fw fas fa-book"></i><span> C++ 惯用法</span></a></li><li><a class="site-page child" href="/categories/C/C-%E6%A0%B8%E5%BF%83%E6%8C%87%E5%8D%97/"><i class="fa-fw fas fa-book"></i><span> C++ 核心指南</span></a></li><li><a class="site-page child" href="/categories/C/"><i class="fa-fw fas fa-folder"></i><span> C++ 合集</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 代码工匠</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/"><i class="fa-fw fas fa-compass-drafting"></i><span> 设计模式</span></a></li><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/"><i class="fa-fw fas fa-compass-drafting"></i><span> 设计原则</span></a></li><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/"><i class="fa-fw fas fa-compass-drafting"></i><span> 软件架构</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 汽车电子</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/"><i class="fa-fw fas fa-car"></i><span> SOA &amp; DDS</span></a></li><li><a class="site-page child" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/AUTOSAR-AP/"><i class="fa-fw fa-solid fa-car-side"></i><span> AUTOSAR AP</span></a></li></ul></div></div><span class="sidebar-menu-item-title">标签</span><div class="card-widget card-tags card-archives card-webinfo card-allinfo"><div class="item-headline"><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/%E9%AA%91%E8%A1%8C/">骑行<sup>2</sup></a><a href="/tags/%E6%94%B9%E8%A3%85/">改装<sup>1</sup></a><a href="/tags/%E7%BE%8E%E5%88%A9%E8%BE%BE%E6%8C%91%E6%88%98%E8%80%85300/">美利达挑战者300<sup>1</sup></a><a href="/tags/%E5%8D%83%E5%B2%9B%E6%B9%96/">千岛湖<sup>1</sup></a></div></div></div></div><div id="nav-music" onclick="heo.musicToggle()"><div id="nav-music-hoverTips">播放音乐</div><meting-js id="7861823420" server="netease" type="playlist" mutex="true" preload="none" theme="var(--heo-main)" data-lrctype="0" order="random"></meting-js></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('/img/cool-background-trianglify_rotate.png')"><nav class="show" id="nav"><div id="nav-group"><div id="blog_name"><a id="site-name" href="/" title="返回博客主页"><img class="nav-brand-logo" src="/img/favicon.svg" alt="ZJ"/><span>Zijian's <span class="brand-sub">Blog</span></span></a></div><div id="page-name-mask"><div id="page-name"><a id="page-name-text" onclick="acy.scrollToDest(0, 500)"><span>Zijian's Blog</span></a></div></div><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 我的</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw fas fa-user-astronaut"></i><span> 关于</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/collect/"><i class="fa-fw fas fa-bookmark"></i><span> 收藏</span></a></li><li><a class="site-page child" href="/equipment/"><i class="fa-fw fa-solid fa-gamepad"></i><span> 装备</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 文库</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-box-archive"></i><span> 所有分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 所有标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-inbox"></i><span> 时间轴</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 计算机基础</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/Linux/"><i class="fa-fw fas fa-laptop-code"></i><span> Linux</span></a></li><li><a class="site-page child" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%BC%96%E8%AF%91%E9%93%BE%E6%8E%A5/"><i class="fa-fw fa-solid fa-gears"></i><span> 编译链接</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> C++</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/C/C-%E6%83%AF%E7%94%A8%E6%B3%95/"><i class="fa-fw fas fa-book"></i><span> C++ 惯用法</span></a></li><li><a class="site-page child" href="/categories/C/C-%E6%A0%B8%E5%BF%83%E6%8C%87%E5%8D%97/"><i class="fa-fw fas fa-book"></i><span> C++ 核心指南</span></a></li><li><a class="site-page child" href="/categories/C/"><i class="fa-fw fas fa-folder"></i><span> C++ 合集</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 代码工匠</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/"><i class="fa-fw fas fa-compass-drafting"></i><span> 设计模式</span></a></li><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/"><i class="fa-fw fas fa-compass-drafting"></i><span> 设计原则</span></a></li><li><a class="site-page child" href="/categories/%E4%BB%A3%E7%A0%81%E5%B7%A5%E5%8C%A0/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/"><i class="fa-fw fas fa-compass-drafting"></i><span> 软件架构</span></a></li></ul></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><span> 汽车电子</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/"><i class="fa-fw fas fa-car"></i><span> SOA &amp; DDS</span></a></li><li><a class="site-page child" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/AUTOSAR-AP/"><i class="fa-fw fa-solid fa-car-side"></i><span> AUTOSAR AP</span></a></li></ul></div></div></div><div id="nav-right"><div class="nav-button" id="search-button"><a class="site-page social-icon search" onclick="window.siteSearch &amp;&amp; window.siteSearch.open()" title="站内搜索 (⌘K)" href="javascript:void(0);"><i class="fas fa-magnifying-glass"></i></a></div><div class="nav-button" id="nav-totop" onclick="acy.scrollToDest(0, 500)"><a class="totopbtn" data-pjax-state="data-pjax-state"><i class="heofont icon-arrow-up-line"></i><span id="percent"></span></a></div><div id="toggle-menu"><a class="site-page" data-pjax-state="data-pjax-state"><i class="heofont icon-menu-fill"></i></a></div></div></div></nav><div class="coverdiv" id="coverdiv"><img class="nolazyload entered loaded" id="post-cover" src="/img/cool-background-trianglify_rotate.png" alt="cover" data-ll-status="loaded"></div><div id="post-info"><div id="post-firstinfo"><div class="meta-firstline"><span class="post-meta-categories"><a class="post-meta-categories" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/" data-pjax-state>汽车电子</a></span><span class="post-meta-categories"><a class="post-meta-categories" href="/categories/%E6%B1%BD%E8%BD%A6%E7%94%B5%E5%AD%90/AUTOSAR-AP/" data-pjax-state>AUTOSAR AP</a></span><div class="tag_share"></div></div></div><h1 class="post-title">Adaptive AUTOSAR 学习笔记 2 - OS，AA，</h1><div id="post-meta"><div class="meta-secondline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-calendar"></i><time class="post-meta-date-created" datetime="2021-07-03T09:19:00.000Z" title="发表于 2021-07-03 17:19:00">2021-07-03</time></span><span class="post-meta-wordcount" title="全文约 1841 字"><i class="fas fa-file-lines post-meta-icon"></i>1841 字</span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section></header><main class="layout" id="content-inner"><div id="post"><div><article class="post-content" id="article-container"><p>代码生成<br>    1. ara::com generator &#x3D;&#x3D;&gt; 尽可能的少，因为 编译器生成的代码质量更高，优化空间大<br>    2. 模板、code<br>    3. runtime: service discovery</p>
+<p>Goal<br>最小化 代码生成<br>所需技术<br>C++11 泛型编程和继承</p>
+<p>API EXP<br>AUTOSAR尽可能复用已有的、成熟的技术<br>为什么重新发明 ara::com 中间件 API？<br>ROS<br>DDS<br>GENIVI common API<br>Bosch DADDY API</p>
+<p>现有技术无法满足所有核心要求</p>
+<p>API design goal<br>as lean as possible, </p>
+<hr>
+<p>Note: AUTOSAR官方提供 Adaptive 的示例代码 FC (Function Cluster) demonstrator ，也有相应的设计文档(如：AUTOSAR_EXP_FCDesignDiagnostics.pdf)</p>
+<p><a target="_blank" rel="noopener" href="https://www.autosar.org/standards/adaptive-platform/">https://www.autosar.org/standards/adaptive-platform/</a></p>
+<p>The AUTOSAR Adaptive Platform implements the AUTOSAR Runtime for Adaptive Applications (ARA).</p>
+<p>Two types of interfaces are available, services and APIs. </p>
+<p>Adaptive Platform 以Service和API的形式，为 Adaptive App提供了运行时环境ARA：</p>
+<p>Services （通过ara::com 进行IPC）<br>Diagnostics (ara::diag)<br>Security (ara::sec)<br>Update &amp; Conf Management (ara::ucm)<br>State Management (ara::sm)<br>Network Management (ara::nm)<br>APIs （直接调用API）<br>Communication Management<br>Execution Management<br>Persistency<br>Log &amp; Trace<br>AP 按 Services 和 Adaptive Basis 划分为 FC（ Functional Clusters）</p>
+<p>OS：线程调度、C++标准库<br>COM: IPC 进程间通信，为App提供访问Service的接口、ECU间通信<br>EM：系统初始化、启动关闭Adaptive Application。类似 systemd - systemctl<br>PER：NvM存储<br>RESTful：REST(Representational State Transfer) 表现层状态转移，一组架构约束条件和原则。满足这些约束条件和原则的应用程序或设计就是 RESTful。特点：<br>每个URI对应一个资源<br>客户端通过标准的HTTP方法GET&#x2F;POST&#x2F;PUT&#x2F;DELETE来操作资源<br>GET api.qc.com&#x2F;v1&#x2F;newsfeed: 获取某人的新鲜;<br>GET api.qc.com&#x2F;v1&#x2F;friends: 获取某人的好友列表;<br>GET api.qc.com&#x2F;v1&#x2F;profile: 获取某人的详细信息<br>DELETE api.qc.com&#x2F;v1&#x2F;friends: 删除某人的好友 （在http parameter指定好友id）<br>POST api.qc.com&#x2F;v1&#x2F;friends: 添加好友<br>UPDATE api.qc.com&#x2F;v1&#x2F;profile: 更新个人资料<br>和HTTP一样，无状态<br>网页&#x2F;iOS&#x2F;Android 各种Client都可以调用服务</p>
+<p>OS<br>POSIX PSE51 + C++STL 标准库</p>
+<p>负责多线程、进程调度</p>
+<p>POSIX PSE 51<br>POSIX Portable OperatingSystem Interface for Computer Environments 可移植操作系统接口</p>
+<p>ISO C的延伸、OS对外接口的标准</p>
+<p>Linux&#x2F;QNX中常用的POSIX接口：</p>
+<p>互斥&#x2F;信号量 SIGINT，SIGKILL，SIGTERM, semaphore&#x2F;sem_post<br>消息队列<br>时间：time<br>调度 sched_setparam<br>线程：pthread_create()<br>进程操作：gitpid&#x2F;fork&#x2F;waitpid&#x2F;execve<br>文件&#x2F;目录操作：fopen&#x2F;fclose&#x2F;fflush&#x2F;fstat&#x2F;chmod&#x2F;chown&#x2F;read&#x2F;dup</p>
+<p>POSIX的目的，是统一UNIX-like 的OS (UNIX, Linux, QNX)对外的接口，方便OS之上的应用在各种OS上移植运行。</p>
+<p>POSIX 明确了可以移植的OS接口，应具备的种种条件：其范围不只有系统库，还同时包括一些标准的工具程序、系统核心应有的特色操作，以及在C库中某些与OS相关的低层控制机制等。</p>
+<p>由于glibc 是完全按照POSIX 的标准制作的，同时搭配了符合POSIX 标准的Linux 核心，故在此环境下开发的程序可以做到完全符合POSIX 的规格。 </p>
+<p>PSE51并不包括IPC (Inter process communication),  因为并没有直接的接口实现进程之间的交互。因而进程间通信，需要有额外模块支持，例如AUTOSAR AP提供CM (communication management )提供机器内和机器之间面向服务的通信。</p>
+<p>PSE51 不包括文件系统以及进程间通信</p>
+<p>需要AP的 ComMgmt 以及 Persistency API</p>
+<p>Adaptive Application</p>
+<p>Manifest<br>arxml，要包含平台相关的信息，例如恢复操作以及与服务或库相关的依赖关系</p>
+<p>基础模块在布置和更新应用时会读取该文件</p>
+<p>Instance 配置文件<br>主要包含静态的信息，如版本信息等。</p>
+<p>像 .exe&#x2F;.apk 一样安装&#x2F;卸载</p>
+<p>AP 软硬件隔离使得 OEM 和供应商之间的任务分配有了新的变化。</p>
+<p>从前一个功能块通常被作为汽车中的一个物理设备来订购，现在完全可以做到只采购软件。</p>
+<p>每个Adaptive应用都是一个独立的二进制文件，应用开发将独立于ECU开发。</p>
+<p>通过安装应用商店的应用，汽车司机自己也可以成为一个软件集成者。</p>
+<p>做算法的公司可以把算法做成一个Adpative Application和其他供应商AdaptivePlatform集成</p>
+<p>ara::com 进程间通信<br>用于进程间、ECU间通信，以及App请求Service</p>
+<p>SOME&#x2F;IP<br>IPC（local）<br>DDS (Data Distribution Service)<br>SWC间的 函数调用和时间发送，双向数据流</p>
+<p>采用Proxy&#x2F;Skeleton的通信架构，同时采用中间件SOME&#x2F;IP。</p>
+<p>ara::com是一个面向服务的中间件，这使得在运行期间动态创建通信路径成为可能，这种动态性是ECU运行期间安装软件的前提。然而在AUTOSAR Classic中，需要首先修改通信矩阵，然后才能让ECU接收或发送新的内容。使用面向服务的方法，可以动态建立服务的订阅，从而实现硬件驱动和上层软件更严格的分离，使得汽车中独立于硬件的应用变得高度可移植。与基于AUTOSAR Classic的ECU相比，这种方式更加优化了资源配置。例如，在开发阶段，如果某个ECU的资源达到上限，可以在不更改硬件的情况下把软件轻松地移植到另一个或另几个ECU上，软件组件在不同车型上的重用性大大提升</p>
+<p>ara::exec EM 进程生命周期管理<br>控制器启动阶段：主要进行OS的启动，检查安装的应用，如扫描应用的manifest文件，并负责应用的启动（fork(),exec()）。控制器运行阶段：使应用运行在状态机所期望的状态，并监测状态机状态的改变和进程的终止。</p>
+<p>执行管理负责系统初始化以及Adaptive Applications的启动和关闭。 它使用Manifest文件中包含的信息来执行这些任务，包括何时以及如何启动可执行文件。</p>
+<p>启动阶段：进行OS的启动，根据应用的manifest文件中的描述，进行应用程序的启动与执行。<br>运行阶段：使应用运行在状态机所期望的状态，并监测状态机状态的改变和进程的终止。<br>关闭阶段：在操作系统中结束结束应用实例的进程。<br>ara::diag 诊断<br>Diangnostics Manager （DM）包括DCM和DEM两个部分</p>
+<p>同样使用UDS诊断服务，只是物理层采用以太网方式，应用层通过 com服务 来请求诊断服务。</p>
+<p>Next Step<br>进一步深入了解，通过AUTOSAR文档了解个FC提供的接口</p>
+<p>ara::exec<br>ara::com<br>ara::diag<br>Adaptive Application<br>其他相关概念</p>
+<p>VRTE<br>SOME&#x2F;IP<br>RESTful<br>DDS：Data Distribution Service<br>SOA<br>获取示例代码<br>Vector 培训材料</p>
+<p>熟悉集成开发环境</p>
+<p>&#x3D;&#x3D;&gt; Vector&#x2F;ETAS&#x2F;TataElxsi解决方案？Eclipse Based IDE</p>
+<p>Useful Links<br><a target="_blank" rel="noopener" href="https://baijiahao.baidu.com/s?id=1652096316003797386">https://baijiahao.baidu.com/s?id=1652096316003797386</a><br><a target="_blank" rel="noopener" href="https://blog.csdn.net/AgingMoon/article/details/102813280">https://blog.csdn.net/AgingMoon/article/details/102813280</a><br><a target="_blank" rel="noopener" href="https://www.suncve.com/adaptive-autosar-from-introduction-to-mastery-1/">https://www.suncve.com/adaptive-autosar-from-introduction-to-mastery-1/</a><br><a target="_blank" rel="noopener" href="https://www.suncve.com/adaptive-autosar-from-introduction-to-mastery-2/">https://www.suncve.com/adaptive-autosar-from-introduction-to-mastery-2/</a><br><a target="_blank" rel="noopener" href="https://www.suncve.com/adaptive-autosar-from-introduction-to-mastery-3/">https://www.suncve.com/adaptive-autosar-from-introduction-to-mastery-3/</a><br><a target="_blank" rel="noopener" href="https://blog.csdn.net/AgingMoon/article/details/102813280">https://blog.csdn.net/AgingMoon/article/details/102813280</a><br><a target="_blank" rel="noopener" href="https://www.autosar.org/standards/adaptive-platform/">https://www.autosar.org/standards/adaptive-platform/</a><br>[POSIX PSE51] <a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44124323/article/details/109735720">https://blog.csdn.net/weixin_44124323/article/details/109735720</a><br>POSIX <a target="_blank" rel="noopener" href="https://www.cnblogs.com/alexliu2360/p/5674345.html">https://www.cnblogs.com/alexliu2360/p/5674345.html</a><br>RESTful <a target="_blank" rel="noopener" href="https://www.zhihu.com/question/28557115">https://www.zhihu.com/question/28557115</a><br>RESTful <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/30396391">https://zhuanlan.zhihu.com/p/30396391</a></p>
+</article><div class="post-copyright"><div class="post-copyright__author_group"><a class="post-copyright__author_img" href="/about/"><img class="post-copyright__author_img_back entered loading" src="/img/avatar.jpg" data-ll-status="loading"></a><div class="post-copyright__author_name">Zijian TENG</div><div class="post-copyright__author_desc">汽车软件工程狮，C++ 程序猿，喜欢骑行、摄影</div></div><div class="post-copyright__notice"><span class="post-copyright-info">本文是原创文章，采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>协议，完整转载请注明来自<a href="/" target="_blank">Zijian TENG</a></span></div></div><nav class="pagination-post needEndHide" id="pagination"><div class="prev-post pull-left"><a href="/2021/07/10/Adaptive%20AUTOSAR%20%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0%202%20-%20%E5%AE%98%E6%96%B9%E6%96%87%E6%A1%A3%E4%B8%8B%E8%BD%BD%E5%8F%8A%E9%98%85%E8%AF%BB%E5%BB%BA%E8%AE%AE/"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">Adaptive AUTOSAR 学习笔记 2 - 官方文档下载及阅读建议</div></div></a></div><div class="next-post pull-right"><a href="/2021/07/03/Adaptive%20AUTOSAR%20%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0%201%20-%20%E6%A6%82%E8%BF%B0%E3%80%81%E8%83%8C%E6%99%AF%E3%80%81AP%20CP%20%E5%AF%B9%E6%AF%94%E5%8C%BA%E5%88%AB/"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">Adaptive AUTOSAR 学习笔记 1 - 概述、背景、AP CP 对比区别</div></div></a></div></nav></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="card-content"><div class="card-info-avatar is-center"><div class="author-info__top-group"><div class="author-info__sayhi" id="author-info__sayhi" onclick="heo.changeSayHelloText()"></div></div></div><div class="avatar-img-group"><div class="avatar-img" id="lottie_avatar"><img src="/img/avatar.jpg" alt="Zijian"/></div><div class="avatar-sticker"><img class="avatar-sticker-img entered loading" src="/img/avatar_sticker.png" alt="status"/></div></div><div class="author-info__description_group"><div class="author-info__description">有一个绘画筑起的城堡</div><div class="author-info__description">城堡里藏着单纯安静</div><div class="author-info__description">藏着一群人的生活和梦想</div><div class="author-info__description">——『苹果树下』</div></div><div class="author-info__bottom-group"><a class="author-info__bottom-group-left" href="/about"><div class="author-info__name">Zijian</div><div class="author-info__desc">好记性如烂笔头</div></a><div class="card-info-social-icons is-center"><a class="social-icon" href="https://github.com/zijian-teng" rel="external nofollow" target="_blank" title="GitHub"><i class="fab fa-github"></i></a><a class="social-icon" href="https://www.cnblogs.com/tengzijian/" rel="external nofollow" target="_blank" title="博客园"><i class="fas fa-blog"></i></a><a class="social-icon" href="https://500px.com/p/zijian_teng" rel="external nofollow" target="_blank" title="500px"><i class="fab fa-500px"></i></a></div></div></div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><div class="content"><a class="title" href="/2026/12/28/merida-challenger-300-modification/" title="美利达挑战者 300 改装全记录：从 14.25kg 到 8.185kg">美利达挑战者 300 改装全记录：从 14.25kg 到 8.185kg</a></div></div><div class="aside-list-item"><div class="content"><a class="title" href="/2023/11/04/hello-world/" title="Hello World">Hello World</a></div></div><div class="aside-list-item"><div class="content"><a class="title" href="/2023/10/30/qiandaolake2/" title="千岛湖骑行记">千岛湖骑行记</a></div></div><div class="aside-list-item"><div class="content"><a class="title" href="/2023/10/23/node.js%20%E5%91%BD%E4%BB%A4%E5%BF%85%E9%A1%BB%E5%8A%A0%20npx%20%E6%89%8D%E8%83%BD%E6%89%A7%E8%A1%8C/" title="node.js 命令必须加 npx 才能执行">node.js 命令必须加 npx 才能执行</a></div></div><div class="aside-list-item"><div class="content"><a class="title" href="/2023/10/14/macOS%20%E5%AE%89%E8%A3%85%20clang-tidy/" title="macOS 安装 clang-tidy">macOS 安装 clang-tidy</a></div></div></div></div></div></div></main><footer id="footer"><div id="footer_deal"></div><div id="footer-bar"><div class="footer-bar-links"><div class="footer-bar-left"><div id="footer-bar-tips"></div><a class="footer-bar-link" target="_blank" href="https://hexo.io" rel="noopener external nofollow noreferrer">Powered by Hexo &amp; Butterfly</a></div><div class="footer-bar-right"><a class="footer-bar-link cc" href="/" title="Copyright"><i class="fa-regular fa-copyright"></i><i class="fa-brands fa-creative-commons-by"></i><i class="fa-brands fa-creative-commons-nc"></i><i class="fa-brands fa-creative-commons-nd"></i></a></div></div></div><div id="quit-box" onclick="RemoveRewardMask()" style="display: none"></div><div class="comment-barrage"></div></footer></div><div id="rightside" style="opacity: 1; transform: translateX(-38px);"><div id="rightside-config-hide"><button id="hide-aside-btn" type="button" title="侧栏显隐"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="go-up" type="button" title="回到顶部"><i class="fas fa-arrow-up"></i></button></div></div><!-- 右键菜单--><div class="js-pjax"><div id="rightMenu" style="top: 116px; left: 485px;"><div class="rightMenu-group rightMenu-small"><div class="rightMenu-item" id="menu-backward"><i class="heofont icon-arrow-left-line"></i></div><div class="rightMenu-item" id="menu-forward"><i class="heofont icon-arrow-right-line"></i></div><div class="rightMenu-item" id="menu-refresh"><i class="heofont icon-restart-line" style="font-size: 19px;"></i></div><div class="rightMenu-item" id="menu-top"><i class="heofont icon-arrow-up-line"></i></div></div><div class="rightMenu-group rightMenu-line rightMenuPlugin"><div class="rightMenu-item" id="menu-newwindow"><i class="heofont icon-window-fill"></i><span>新窗口打开</span></div><div class="rightMenu-item" id="menu-copylink"><i class="heofont icon-link"></i><span>复制链接地址</span></div><div class="rightMenu-item" id="menu-copyimg"><i class="heofont icon-file-copy-fill"></i><span>复制此图片</span></div><div class="rightMenu-item" id="menu-music-toggle"><i class="heofont icon-play-fill"></i><span>播放音乐</span></div><div class="rightMenu-item" id="menu-music-back"><i class="heofont icon-skip-back-fill"></i><span>切换到上一首</span></div><div class="rightMenu-item" id="menu-music-forward"><i class="heofont icon-skip-forward-fill"></i><span>切换到下一首</span></div><div class="rightMenu-item" id="menu-music-playlist" onclick="window.open('https://music.163.com/#/playlist?app_version=8.8.36&amp;id=7861823420', '_blank');"><i class="heofont icon-play-list-2-line"></i><span>查看所有歌曲</span></div><div class="rightMenu-item" id="menu-music-copyMusicName"><i class="heofont icon-file-copy-fill"></i><span>复制歌名</span></div></div><div class="rightMenu-group rightMenu-line rightMenuOther"><a class="rightMenu-item menu-Link" id="menu-randomPost" data-pjax-state="data-pjax-state"><i class="heofont icon-signal-tower-fill"></i><span>随便逛逛</span></a><a class="rightMenu-item menu-link" href="/categories/"><i class="heofont icon-checkbox-multiple-blank-fill"></i><span>博客分类</span></a><a class="rightMenu-item menu-link" href="/tags/"><i class="heofont icon-price-tag-3-fill"></i><span>文章标签</span></a></div></div><div id="rightmenu-mask"></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script charset="utf-8" data-pjax src="/js/blogex.js"></script><div class="js-pjax"></div><link rel="stylesheet" href="/lib/aplayer/APlayer.min.css" media="print" onload="this.media='all'"><script src="/lib/aplayer/APlayer.min.js"></script><script src="/lib/aplayer/Meting2.min.js"></script><script src="/lib/pjax/pjax.min.js"></script><script>let pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+
+  // removeEventListener scroll 
+  window.tocScrollFn && window.removeEventListener('scroll', window.tocScrollFn)
+  window.scrollCollect && window.removeEventListener('scroll', scrollCollect)
+
+  typeof preloader === 'object' && preloader.initLoading()
+  document.getElementById('rightside').style.cssText = "opacity: ''; transform: ''"
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  typeof disqusjs === 'object' && disqusjs.destroy()
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+  typeof chatBtnFn === 'function' && chatBtnFn()
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+
+  typeof preloader === 'object' && preloader.endLoading()
+})
+
+document.addEventListener('pjax:error', (e) => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script><script src="/js/rightmenu.js"></script><script data-pjax src="/zhheo/random.js"></script></div><script defer src="/js/site-search.js"></script></body></html>
